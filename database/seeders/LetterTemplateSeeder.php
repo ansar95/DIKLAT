@@ -55,19 +55,19 @@ HTML;
 <tr><td class="k-label">INSTITUSI/PRODI</td><td class="k-colon">:</td><td class="k-value">{{institusi_prodi}}</td></tr>
 <tr><td class="k-label">ALAMAT</td><td class="k-colon">:</td><td class="k-value">{{alamat_pemohon}}</td></tr>
 <tr><td class="k-label">TELP.</td><td class="k-colon">:</td><td class="k-value">{{telepon_pemohon}}</td></tr>
-<tr><td class="k-label">UNTUK</td><td class="k-colon">:</td><td class="k-value">MELAKSANAKAN PENGAMBILAN DATA DI {{institusi}} DENGAN KETERANGAN SEBAGAI BERIKUT;</td></tr>
+<tr><td class="k-label">UNTUK</td><td class="k-colon">:</td><td class="k-value">MELAKSANAKAN PENGAMBILAN DATA AWAL DI {{institusi}} DENGAN KETERANGAN SEBAGAI BERIKUT;</td></tr>
 </tbody>
 </table>
 
 <table class="surat-detail">
 <tbody>
 <tr><td class="d-label">a. Judul</td><td class="d-colon">:</td><td class="d-value">{{judul_penelitian_quoted}}</td></tr>
-<tr><td class="d-label">b. Jenis Pengambilan Data</td><td class="d-colon">:</td><td class="d-value">{{jenis_layanan}}</td></tr>
+<tr><td class="d-label">b. Tujuan Pengambilan Data</td><td class="d-colon">:</td><td class="d-value">{{jenis_pengambilan_data}}</td></tr>
 <tr><td class="d-label">c. Lama Pengambilan Data</td><td class="d-colon">:</td><td class="d-value">{{lama_penelitian_range}}</td></tr>
 </tbody>
 </table>
 
-<p class="penutup">Izin ini berlaku selama kegiatan berlangsung dan dapat dicabut apabila terbukti melakukan pelanggaran sesuai ketentuan peraturan perundang-undangan.</p>
+<p class="penutup">Izin pengambilan data ini berlaku selama pengambilan data berlangsung dan dapat dicabut apabila terbukti melakukan pelanggaran sesuai ketentuan perundang-undangan.</p>
 HTML;
 
         $research = Service::query()->where('code', 'PEN')->first();
@@ -97,7 +97,7 @@ HTML;
                 ],
                 [
                     'body' => $dataCollectionBody,
-                    'version' => '2.1',
+                    'version' => '2.2',
                     'is_active' => true,
                 ],
             );
@@ -110,7 +110,7 @@ HTML;
             ],
             [
                 'body' => $researchBody,
-                'version' => '2.1',
+                'version' => '2.2',
                 'is_active' => true,
             ],
         );

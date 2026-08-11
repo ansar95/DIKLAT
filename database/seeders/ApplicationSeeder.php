@@ -6,6 +6,7 @@ use App\Models\Applicant;
 use App\Models\Application;
 use App\Models\Master\HospitalUnit;
 use App\Models\Master\Service;
+use App\Models\RegistrationSequence;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\ApplicationType;
 use Illuminate\Database\Seeder;
@@ -63,5 +64,18 @@ class ApplicationSeeder extends Seeder
         ]);
 
         $submitted->hospitalUnits()->sync($units->take(1)->all());
+
+        $year = (int) now()->year;
+        $sequence = RegistrationSequence::query()->firstOrCreate(
+            [
+                'service_code' => 'DATA',
+                'year' => $year,
+            ],
+            [
+                'last_sequence' => 0,
+            ],
+        );
+        $sequence->last_sequence = max((int) $sequence->last_sequence, 1);
+        $sequence->save();
     }
 }

@@ -7,7 +7,6 @@ use App\Models\Master\Campus;
 use App\Models\Master\EducationLevel;
 use App\Models\Master\EmailTemplate;
 use App\Models\Master\HospitalUnit;
-use App\Models\Master\LetterTemplate;
 use App\Models\Master\Major;
 use App\Models\Master\ResearchType;
 use App\Models\Master\Service;
@@ -34,7 +33,6 @@ class MasterDataSeeder extends Seeder
         $this->seedTariffs($penelitian);
         $this->seedBankAccounts();
         $this->seedSignatories();
-        $this->seedLetterTemplates($penelitian);
         $this->seedEmailTemplates();
     }
 
@@ -131,17 +129,12 @@ class MasterDataSeeder extends Seeder
             ],
         ];
 
+        $dataExcludedCodes = ['PROPOSAL', 'KODE_ETIK', 'SURAT_DPMPTSP'];
+
         foreach ($services as $service) {
             foreach ($requirements as $requirement) {
-                $isRequired = $requirement['is_required'];
-
-                if ($service->code === 'DATA' && $requirement['code'] === 'KODE_ETIK') {
-                    $isRequired = false;
-                }
-
-                if ($service->code === 'DATA' && $requirement['code'] === 'PROPOSAL') {
-                    $isRequired = false;
-                }
+                $excludedFromData = $service->code === 'DATA'
+                    && in_array($requirement['code'], $dataExcludedCodes, true);
 
                 ServiceRequirement::query()->updateOrCreate(
                     [
@@ -150,11 +143,11 @@ class MasterDataSeeder extends Seeder
                     ],
                     [
                         'name' => $requirement['name'],
-                        'is_required' => $isRequired,
+                        'is_required' => $excludedFromData ? false : $requirement['is_required'],
                         'allowed_mimes' => $requirement['allowed_mimes'],
                         'max_size_kb' => 5120,
                         'notes' => $requirement['notes'],
-                        'is_active' => true,
+                        'is_active' => ! $excludedFromData,
                         'sort_order' => $requirement['sort_order'],
                     ],
                 );
@@ -454,52 +447,6 @@ class MasterDataSeeder extends Seeder
                 'is_active' => true,
                 'valid_from' => '2026-01-01',
                 'valid_until' => '2026-12-31',
-            ],
-        );
-    }
-
-    /**
-     * @param  array<string, Service>  $services
-     */
-    private function seedLetterTemplates(array $services): void
-    {
-        LetterTemplate::query()->updateOrCreate(
-            [
-                'service_id' => $services['penelitian']->id,
-                'name' => 'Surat Izin Penelitian',
-            ],
-            [
-                'body' => <<<'HTML'
-<p>Yang bertanda tangan di bawah ini, Direktur RSUD Daya Kota Makassar, dengan ini memberikan izin penelitian kepada:</p>
-<p><strong>Nama:</strong> {{nama_pemohon}}<br>
-<strong>Institusi:</strong> {{nama_kampus}}<br>
-<strong>Judul Penelitian:</strong> {{judul_penelitian}}<br>
-<strong>Periode:</strong> {{tanggal_mulai}} s.d. {{tanggal_selesai}}</p>
-<p>Demikian surat izin ini diberikan untuk dipergunakan sebagaimana mestinya.</p>
-HTML,
-                'version' => '1.0',
-                'is_active' => true,
-            ],
-        );
-
-        LetterTemplate::query()->updateOrCreate(
-            [
-                'service_id' => $services['pengambilan_data']->id,
-                'name' => 'Surat Izin Pengambilan Data',
-            ],
-            [
-                'body' => <<<'HTML'
-<p>Yang bertanda tangan di bawah ini, Direktur RSUD Daya Kota Makassar, dengan ini memberikan izin pengambilan data kepada:</p>
-<p><strong>Nama:</strong> {{nama_pemohon}}<br>
-<strong>Institusi:</strong> {{nama_kampus}}<br>
-<strong>Judul Kegiatan:</strong> {{judul_kegiatan}}<br>
-<strong>Jenis Pengambilan Data:</strong> {{jenis_pengambilan_data}}<br>
-<strong>Unit / Instalasi Tujuan:</strong> {{unit_tujuan}}<br>
-<strong>Periode:</strong> {{tanggal_mulai}} s.d. {{tanggal_selesai}}</p>
-<p>Demikian surat izin ini diberikan untuk dipergunakan sebagaimana mestinya.</p>
-HTML,
-                'version' => '1.1',
-                'is_active' => true,
             ],
         );
     }

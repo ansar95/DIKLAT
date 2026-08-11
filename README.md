@@ -149,6 +149,9 @@ DIKLAT_UPLOAD_MAX_KB=5120
 
 | Dokumen | Deskripsi |
 |---------|-----------|
+| [docs/user-guide/USER_GUIDE.md](docs/user-guide/USER_GUIDE.md) | **Manual book / user guide** (pemohon & petugas) + screenshot |
+| [docs/user-guide/USER_GUIDE.pdf](docs/user-guide/USER_GUIDE.pdf) | Manual book lengkap dalam format **PDF** |
+| [docs/user-guide/USER_GUIDE_PEMOHON.pdf](docs/user-guide/USER_GUIDE_PEMOHON.pdf) | Manual book khusus **pemohon** (PDF) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arsitektur folder, modul, routing, konvensi |
 | [docs/DATABASE_BLUEPRINT.md](docs/DATABASE_BLUEPRINT.md) | Blueprint skema database + ER diagram |
 | [docs/CODING_STANDARDS.md](docs/CODING_STANDARDS.md) | Standar coding & layering |

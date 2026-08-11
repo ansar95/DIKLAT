@@ -84,10 +84,14 @@ class LetterBodyRenderer extends BaseService
             'tanggal_surat_indonesia' => IndonesianDate::long($issuedAt),
             'unit_tujuan' => $lokasi,
             'lokasi_penelitian' => $lokasi,
+            'lokasi_pengambilan_data' => $lokasi,
             'tabel_dasar' => $this->buildInfoTableHtml(
                 $application->documents,
                 $lokasi,
                 IndonesianDate::long($issuedAt),
+                $application->isDataCollection()
+                    ? 'Lokasi Pengambilan Data'
+                    : 'Lokasi Penelitian',
             ),
             'daftar_dasar' => $this->buildDasarListHtml($application->documents),
             'nama_penandatangan' => $signatory->name,
@@ -151,8 +155,12 @@ class LetterBodyRenderer extends BaseService
      *
      * @param  Collection<int, ApplicationDocument>  $documents
      */
-    protected function buildInfoTableHtml(Collection $documents, string $lokasi, string $tanggalSurat): string
-    {
+    protected function buildInfoTableHtml(
+        Collection $documents,
+        string $lokasi,
+        string $tanggalSurat,
+        string $lokasiLabel = 'Lokasi Penelitian',
+    ): string {
         return '<table class="surat-info">'
             .'<tr>'
             .'<td class="col-label">DASAR</td>'
@@ -160,7 +168,7 @@ class LetterBodyRenderer extends BaseService
             .'<td class="col-note">Keterangan</td>'
             .'</tr>'
             .'<tr>'
-            .'<td class="col-label">Lokasi Penelitian</td>'
+            .'<td class="col-label">'.e($lokasiLabel).'</td>'
             .'<td class="col-value">'.e($lokasi).'</td>'
             .'<td class="col-note"></td>'
             .'</tr>'
