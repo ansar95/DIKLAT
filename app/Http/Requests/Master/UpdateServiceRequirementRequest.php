@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Master;
 
 use App\Http\Requests\Concerns\BaseFormRequest;
+use App\Support\Enums\RequirementCategory;
 use Illuminate\Validation\Rule;
 
 class UpdateServiceRequirementRequest extends BaseFormRequest
@@ -10,7 +11,8 @@ class UpdateServiceRequirementRequest extends BaseFormRequest
     public function rules(): array
     {
         return [
-            'service_id' => 'sometimes|required|uuid|exists:services,id',
+            'service_id' => ['sometimes', Rule::requiredIf(fn () => $this->requiresService()), 'nullable', 'uuid', 'exists:services,id'],
+            'category' => ['sometimes', 'required', Rule::enum(RequirementCategory::class)],
             'name' => 'sometimes|required|string|max:255',
             'is_required' => 'sometimes|boolean',
             'allowed_mimes' => 'sometimes|required|string|max:255',
@@ -18,8 +20,15 @@ class UpdateServiceRequirementRequest extends BaseFormRequest
             'notes' => 'nullable|string',
             'is_active' => 'sometimes|boolean',
             'sort_order' => 'sometimes|integer|min:0',
-            'code' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('service_requirements', 'code')->where(fn ($query) => $query->where('service_id', $this->input('service_id')))->ignore($this->input('id'))],
+            'code' => ['sometimes', 'required', 'string', 'max:255', Rule::unique('service_requirements', 'code')->where(fn ($query) => $this->requiresService()
+                ? $query->where('service_id', $this->input('service_id'))
+                : $query->whereNull('service_id')->where('category', RequirementCategory::Internship->value))->ignore($this->input('id'))],
         ];
+    }
+
+    protected function requiresService(): bool
+    {
+        return RequirementCategory::tryFrom((string) $this->input('category'))?->requiresService() ?? true;
     }
 
     public function messages(): array
@@ -43,6 +52,7 @@ class UpdateServiceRequirementRequest extends BaseFormRequest
     {
         return [
             'service_id' => 'Layanan',
+            'category' => 'Kategori',
             'name' => 'Nama',
             'code' => 'Kode',
             'is_required' => 'Wajib',

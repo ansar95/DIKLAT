@@ -3,6 +3,7 @@
 namespace App\Models\Master;
 
 use App\Models\BaseModel;
+use App\Support\Enums\RequirementCategory;
 use Database\Factories\Master\ServiceRequirementFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ class ServiceRequirement extends BaseModel
 
     protected $fillable = [
         'service_id',
+        'category',
         'name',
         'code',
         'is_required',
@@ -30,6 +32,7 @@ class ServiceRequirement extends BaseModel
     protected function casts(): array
     {
         return [
+            'category' => RequirementCategory::class,
             'is_required' => 'boolean',
             'max_size_kb' => 'integer',
             'is_active' => 'boolean',
@@ -50,6 +53,21 @@ class ServiceRequirement extends BaseModel
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeForApplication(Builder $query): Builder
+    {
+        return $query->where('category', RequirementCategory::Application->value);
+    }
+
+    public function scopePostActivity(Builder $query): Builder
+    {
+        return $query->where('category', RequirementCategory::PostActivity->value);
+    }
+
+    public function scopeInternship(Builder $query): Builder
+    {
+        return $query->where('category', RequirementCategory::Internship->value);
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder

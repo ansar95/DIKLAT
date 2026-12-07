@@ -2,6 +2,52 @@
 
 namespace App\Providers;
 
+use App\Events\Applicant\ApplicantCreated;
+use App\Events\Applicant\ApplicantUpdated;
+use App\Events\Application\ApplicationCreated;
+use App\Events\Application\ApplicationSubmitted;
+use App\Events\Application\ApplicationUpdated;
+use App\Events\Approval\ApplicationApprovalRejected;
+use App\Events\Approval\ApplicationApproved;
+use App\Events\Approval\ApplicationReturnedToStage;
+use App\Events\Completion\CompletionApproved;
+use App\Events\Completion\CompletionRejected;
+use App\Events\Completion\CompletionRevisionRequested;
+use App\Events\Completion\CompletionSubmitted;
+use App\Events\Payment\PaymentApproved;
+use App\Events\Payment\PaymentProofSubmitted;
+use App\Events\Payment\PaymentRejected;
+use App\Events\Payment\PaymentReuploadRequested;
+use App\Events\Tariff\InvoiceCreated;
+use App\Events\User\UserActivated;
+use App\Events\User\UserCreated;
+use App\Events\User\UserDeactivated;
+use App\Events\User\UserPasswordReset;
+use App\Events\User\UserRoleChanged;
+use App\Events\User\UserUpdated;
+use App\Events\Verification\ApplicationRejectedAfterVerification;
+use App\Events\Verification\ApplicationRevisionRequested;
+use App\Events\Verification\ApplicationVerificationApproved;
+use App\Listeners\Applicant\SendApplicantCreatedNotification;
+use App\Listeners\Applicant\SendApplicantUpdatedNotification;
+use App\Listeners\Application\SendApplicationCreatedNotification;
+use App\Listeners\Application\SendApplicationSubmittedEmail;
+use App\Listeners\Application\SendApplicationSubmittedNotification;
+use App\Listeners\Application\SendApplicationUpdatedNotification;
+use App\Listeners\Approval\NotifyStaffApprovalDecision;
+use App\Listeners\Completion\NotifyCompletionStatusChanged;
+use App\Listeners\Payment\NotifyStaffPaymentProofSubmitted;
+use App\Listeners\Payment\NotifyStaffPaymentVerified;
+use App\Listeners\Tariff\NotifyStaffInvoiceCreated;
+use App\Listeners\User\NotifyUserActivated;
+use App\Listeners\User\NotifyUserCreated;
+use App\Listeners\User\NotifyUserDeactivated;
+use App\Listeners\User\NotifyUserPasswordReset;
+use App\Listeners\User\NotifyUserRoleChanged;
+use App\Listeners\User\NotifyUserUpdated;
+use App\Listeners\Verification\NotifyStaffApplicationRejected;
+use App\Listeners\Verification\NotifyStaffRevisionRequested;
+use App\Listeners\Verification\NotifyStaffVerificationApproved;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
 
 class EventServiceProvider extends ServiceProvider
@@ -10,72 +56,84 @@ class EventServiceProvider extends ServiceProvider
      * @var array<class-string, array<int, class-string>>
      */
     protected $listen = [
-        \App\Events\Applicant\ApplicantCreated::class => [
-            \App\Listeners\Applicant\SendApplicantCreatedNotification::class,
+        ApplicantCreated::class => [
+            SendApplicantCreatedNotification::class,
         ],
-        \App\Events\Applicant\ApplicantUpdated::class => [
-            \App\Listeners\Applicant\SendApplicantUpdatedNotification::class,
+        ApplicantUpdated::class => [
+            SendApplicantUpdatedNotification::class,
         ],
-        \App\Events\Application\ApplicationCreated::class => [
-            \App\Listeners\Application\SendApplicationCreatedNotification::class,
+        ApplicationCreated::class => [
+            SendApplicationCreatedNotification::class,
         ],
-        \App\Events\Application\ApplicationUpdated::class => [
-            \App\Listeners\Application\SendApplicationUpdatedNotification::class,
+        ApplicationUpdated::class => [
+            SendApplicationUpdatedNotification::class,
         ],
-        \App\Events\Application\ApplicationSubmitted::class => [
-            \App\Listeners\Application\SendApplicationSubmittedNotification::class,
-            \App\Listeners\Application\SendApplicationSubmittedEmail::class,
+        ApplicationSubmitted::class => [
+            SendApplicationSubmittedNotification::class,
+            SendApplicationSubmittedEmail::class,
         ],
-        \App\Events\Verification\ApplicationVerificationApproved::class => [
-            \App\Listeners\Verification\NotifyStaffVerificationApproved::class,
+        ApplicationVerificationApproved::class => [
+            NotifyStaffVerificationApproved::class,
         ],
-        \App\Events\Verification\ApplicationRevisionRequested::class => [
-            \App\Listeners\Verification\NotifyStaffRevisionRequested::class,
+        ApplicationRevisionRequested::class => [
+            NotifyStaffRevisionRequested::class,
         ],
-        \App\Events\Verification\ApplicationRejectedAfterVerification::class => [
-            \App\Listeners\Verification\NotifyStaffApplicationRejected::class,
+        ApplicationRejectedAfterVerification::class => [
+            NotifyStaffApplicationRejected::class,
         ],
-        \App\Events\Tariff\InvoiceCreated::class => [
-            \App\Listeners\Tariff\NotifyStaffInvoiceCreated::class,
+        InvoiceCreated::class => [
+            NotifyStaffInvoiceCreated::class,
         ],
-        \App\Events\Payment\PaymentProofSubmitted::class => [
-            \App\Listeners\Payment\NotifyStaffPaymentProofSubmitted::class,
+        PaymentProofSubmitted::class => [
+            NotifyStaffPaymentProofSubmitted::class,
         ],
-        \App\Events\Payment\PaymentApproved::class => [
-            \App\Listeners\Payment\NotifyStaffPaymentVerified::class,
+        PaymentApproved::class => [
+            NotifyStaffPaymentVerified::class,
         ],
-        \App\Events\Payment\PaymentReuploadRequested::class => [
-            \App\Listeners\Payment\NotifyStaffPaymentVerified::class,
+        PaymentReuploadRequested::class => [
+            NotifyStaffPaymentVerified::class,
         ],
-        \App\Events\Payment\PaymentRejected::class => [
-            \App\Listeners\Payment\NotifyStaffPaymentVerified::class,
+        PaymentRejected::class => [
+            NotifyStaffPaymentVerified::class,
         ],
-        \App\Events\Approval\ApplicationApproved::class => [
-            \App\Listeners\Approval\NotifyStaffApprovalDecision::class,
+        ApplicationApproved::class => [
+            NotifyStaffApprovalDecision::class,
         ],
-        \App\Events\Approval\ApplicationApprovalRejected::class => [
-            \App\Listeners\Approval\NotifyStaffApprovalDecision::class,
+        ApplicationApprovalRejected::class => [
+            NotifyStaffApprovalDecision::class,
         ],
-        \App\Events\Approval\ApplicationReturnedToStage::class => [
-            \App\Listeners\Approval\NotifyStaffApprovalDecision::class,
+        ApplicationReturnedToStage::class => [
+            NotifyStaffApprovalDecision::class,
         ],
-        \App\Events\User\UserCreated::class => [
-            \App\Listeners\User\NotifyUserCreated::class,
+        CompletionSubmitted::class => [
+            NotifyCompletionStatusChanged::class,
         ],
-        \App\Events\User\UserUpdated::class => [
-            \App\Listeners\User\NotifyUserUpdated::class,
+        CompletionRevisionRequested::class => [
+            NotifyCompletionStatusChanged::class,
         ],
-        \App\Events\User\UserPasswordReset::class => [
-            \App\Listeners\User\NotifyUserPasswordReset::class,
+        CompletionApproved::class => [
+            NotifyCompletionStatusChanged::class,
         ],
-        \App\Events\User\UserRoleChanged::class => [
-            \App\Listeners\User\NotifyUserRoleChanged::class,
+        CompletionRejected::class => [
+            NotifyCompletionStatusChanged::class,
         ],
-        \App\Events\User\UserActivated::class => [
-            \App\Listeners\User\NotifyUserActivated::class,
+        UserCreated::class => [
+            NotifyUserCreated::class,
         ],
-        \App\Events\User\UserDeactivated::class => [
-            \App\Listeners\User\NotifyUserDeactivated::class,
+        UserUpdated::class => [
+            NotifyUserUpdated::class,
+        ],
+        UserPasswordReset::class => [
+            NotifyUserPasswordReset::class,
+        ],
+        UserRoleChanged::class => [
+            NotifyUserRoleChanged::class,
+        ],
+        UserActivated::class => [
+            NotifyUserActivated::class,
+        ],
+        UserDeactivated::class => [
+            NotifyUserDeactivated::class,
         ],
     ];
 

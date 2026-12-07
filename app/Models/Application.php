@@ -6,6 +6,7 @@ use App\Models\Master\HospitalUnit;
 use App\Models\Master\Service;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\ApplicationType;
+use App\Support\Enums\LetterType;
 use Database\Factories\ApplicationFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -123,7 +124,17 @@ class Application extends BaseModel
 
     public function issuedLetter(): HasOne
     {
-        return $this->hasOne(IssuedLetter::class);
+        return $this->hasOne(IssuedLetter::class)->where('letter_type', LetterType::Permit->value);
+    }
+
+    public function completionLetter(): HasOne
+    {
+        return $this->hasOne(IssuedLetter::class)->where('letter_type', LetterType::Completion->value);
+    }
+
+    public function activityCompletion(): HasOne
+    {
+        return $this->hasOne(ActivityCompletion::class);
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder
@@ -179,6 +190,21 @@ class Application extends BaseModel
         return $this->type === ApplicationType::DataCollectionPermit;
     }
 
+    public function isPermitIssued(): bool
+    {
+        return (bool) $this->status?->isPermitIssued();
+    }
+
+    public function canConfirmCompletion(): bool
+    {
+        return (bool) $this->status?->isAwaitingCompletionInput() && $this->issuedLetter !== null;
+    }
+
+    public function activityTypeLabel(): string
+    {
+        return $this->isDataCollection() ? 'Pengambilan Data' : 'Penelitian';
+    }
+
     public function slaLabel(): string
     {
         if (! $this->sla_due_at) {
@@ -188,7 +214,7 @@ class Application extends BaseModel
         /** @var Carbon $due */
         $due = $this->sla_due_at;
 
-        if ($this->status === ApplicationStatus::Completed) {
+        if ($this->isPermitIssued()) {
             return 'Selesai';
         }
 
@@ -205,7 +231,7 @@ class Application extends BaseModel
             return 'gray';
         }
 
-        if ($this->status === ApplicationStatus::Completed) {
+        if ($this->isPermitIssued()) {
             return 'success';
         }
 

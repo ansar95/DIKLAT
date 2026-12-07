@@ -126,8 +126,6 @@ class Index extends Component
 
         if ($this->queue === 'awaiting') {
             $this->status = ApplicationStatus::AwaitingApproval->value;
-        } elseif ($this->queue === 'issued') {
-            $this->status = ApplicationStatus::Completed->value;
         } elseif ($this->queue === 'rejected') {
             $this->status = ApplicationStatus::Rejected->value;
         }

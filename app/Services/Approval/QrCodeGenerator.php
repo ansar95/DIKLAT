@@ -12,22 +12,25 @@ use Illuminate\Support\Str;
 
 class QrCodeGenerator extends BaseService
 {
-    public function storePng(string $content, string $directory): string
+    public function storePng(string $content, string $directory, ?string $disk = null): string
     {
-        $result = Builder::create()
+        $path = trim($directory, '/').'/qr-'.Str::uuid().'.png';
+
+        Storage::disk($disk ?? config('diklat.letter.disk', 'public'))->put($path, $this->pngString($content));
+
+        return $path;
+    }
+
+    public function pngString(string $content): string
+    {
+        return Builder::create()
             ->writer(new PngWriter)
             ->data($content)
             ->encoding(new Encoding('UTF-8'))
             ->errorCorrectionLevel(ErrorCorrectionLevel::Medium)
             ->size(220)
             ->margin(8)
-            ->build();
-
-        $disk = config('diklat.letter.disk', 'public');
-        $path = trim($directory, '/').'/qr-'.Str::uuid().'.png';
-
-        Storage::disk($disk)->put($path, $result->getString());
-
-        return $path;
+            ->build()
+            ->getString();
     }
 }

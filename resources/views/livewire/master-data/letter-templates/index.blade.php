@@ -9,7 +9,7 @@
         </x-slot:actions>
     </x-layout.page-header>
 
-    <x-ui.alert type="info" title="Cara menyesuaikan surat izin" class="mb-4">
+    <x-ui.alert type="info" title="Cara menyesuaikan surat izin & surat keterangan selesai" class="mb-4">
         Klik <strong>Tambah Template</strong> atau ikon pensil untuk membuka editor mirip Word. Format teks dengan toolbar, lalu klik placeholder agar data pemohon terisi otomatis saat surat diterbitkan.
     </x-ui.alert>
 
@@ -28,6 +28,7 @@
                     <x-slot:head>
                         <tr>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Nama</th>
+                            <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Jenis Surat</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Layanan</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Versi</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Status</th>
@@ -42,6 +43,7 @@
                                         {{ $record->name }}
                                     </a>
                                 </td>
+                                <td class="px-5 py-3"><x-ui.badge :variant="$record->letter_type?->color() ?? 'gray'" soft>{{ $record->letter_type?->label() ?? '—' }}</x-ui.badge></td>
                                 <td class="px-5 py-3 text-sm">{{ $record->service?->name ?? 'Umum' }}</td>
                                 <td class="px-5 py-3 text-sm">{{ $record->version }}</td>
                                 <td class="px-5 py-3">@include('livewire.master-data.partials.status-badge', ['active' => $record->is_active])</td>
@@ -70,6 +72,10 @@
                 <div>
                     <dt class="text-text-secondary">Nama</dt>
                     <dd class="mt-1 font-medium">{{ $detail->name }}</dd>
+                </div>
+                <div>
+                    <dt class="text-text-secondary">Jenis Surat</dt>
+                    <dd class="mt-1">{{ $detail->letter_type?->label() ?? '—' }}</dd>
                 </div>
                 <div>
                     <dt class="text-text-secondary">Layanan</dt>

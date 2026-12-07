@@ -12,6 +12,8 @@ use App\Services\Dashboard\DashboardService;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\ApplicationType;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\RedirectResponse;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
@@ -52,6 +54,13 @@ class Index extends Component
 
     public function mount(): void
     {
+        $user = auth()->user();
+
+        // Akun portal permohonan magang tidak memiliki dashboard staf.
+        if ($user instanceof User && $user->isMagangPortalUser() && ! $user->hasEffectivePermission('dashboard.view')) {
+            throw new HttpResponseException(new RedirectResponse(route('magang.portal.index')));
+        }
+
         if ($this->isPemohon()) {
             $this->title = 'Dashboard Pemohon';
             $this->description = 'Pantau jumlah pengajuan Anda dan posisi prosesnya saat ini.';

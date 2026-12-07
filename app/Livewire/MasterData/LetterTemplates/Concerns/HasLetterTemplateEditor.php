@@ -2,11 +2,15 @@
 
 namespace App\Livewire\MasterData\LetterTemplates\Concerns;
 
+use App\Services\Magang\MagangSuratSelesaiRenderer;
+use App\Support\Enums\LetterType;
 use App\Support\IndonesianDate;
 
 trait HasLetterTemplateEditor
 {
     public string $service_id = '';
+
+    public string $letter_type = 'permit';
 
     public string $name = '';
 
@@ -73,7 +77,30 @@ trait HasLetterTemplateEditor
             'institusi' => (string) config('diklat.institution.name'),
             'unit' => (string) config('diklat.institution.unit'),
             'kota' => (string) config('diklat.institution.city'),
+            'jenis_kegiatan' => 'Penelitian',
+            'unit_pelaksanaan' => $lokasi,
+            'tanggal_mulai_pelaksanaan' => IndonesianDate::long(now()->subMonth()),
+            'tanggal_selesai_pelaksanaan' => IndonesianDate::long(now()->subDay()),
+            'tanggal_pelaksanaan' => IndonesianDate::long(now()->subMonth()).' s.d. '.IndonesianDate::long(now()->subDay()),
+            'jenis_data' => 'Data rekam medis pasien rawat inap',
+            'keterangan_pelaksanaan' => 'Kegiatan telah dilaksanakan sesuai izin yang diberikan.',
+            'nomor_surat_izin' => 'DIKLAT/SRT/PEN/2026/0001',
+            'tanggal_surat_izin' => IndonesianDate::long(now()->subMonths(2)),
+            'tanggal_surat_keterangan' => $tanggal,
         ];
+
+        if ($this->letter_type === 'completion') {
+            $sample['nomor_surat'] = 'DIKLAT/SKS/PEN/2026/0001';
+            $sample['judul_surat'] = 'SURAT KETERANGAN TELAH SELESAI MELAKSANAKAN PENELITIAN';
+        }
+
+        if ($this->letter_type === LetterType::MagangCompletion->value) {
+            $this->previewHtml = blank($this->body)
+                ? ''
+                : app(MagangSuratSelesaiRenderer::class)->render($this->body, MagangSuratSelesaiRenderer::sampleVariables());
+
+            return;
+        }
 
         $html = $this->body;
 
@@ -100,6 +127,11 @@ trait HasLetterTemplateEditor
         $this->previewHtml = $html;
     }
 
+    public function updatedLetterType(): void
+    {
+        $this->refreshPreview();
+    }
+
     public function insertPlaceholder(string $key): void
     {
         $this->dispatch('quill-insert-placeholder', key: $key);
@@ -110,6 +142,34 @@ trait HasLetterTemplateEditor
      */
     protected function placeholders(): array
     {
+        if ($this->letter_type === LetterType::MagangCompletion->value) {
+            return MagangSuratSelesaiRenderer::placeholders();
+        }
+
+        if ($this->letter_type === 'completion') {
+            return [
+                ['key' => 'judul_surat', 'label' => 'Judul surat keterangan'],
+                ['key' => 'nomor_surat', 'label' => 'Nomor surat keterangan'],
+                ['key' => 'nama_pemohon', 'label' => 'Nama pemohon'],
+                ['key' => 'nim', 'label' => 'NIM'],
+                ['key' => 'institusi_pemohon', 'label' => 'Institusi'],
+                ['key' => 'program_studi', 'label' => 'Program studi'],
+                ['key' => 'jurusan', 'label' => 'Jurusan'],
+                ['key' => 'jenis_kegiatan', 'label' => 'Jenis kegiatan'],
+                ['key' => 'judul_penelitian_quoted', 'label' => 'Judul (huruf besar + kutip)'],
+                ['key' => 'jenis_data', 'label' => 'Jenis data yang diambil'],
+                ['key' => 'unit_pelaksanaan', 'label' => 'Unit/Instalasi pelaksanaan'],
+                ['key' => 'tanggal_pelaksanaan', 'label' => 'Tanggal pelaksanaan (range)'],
+                ['key' => 'nomor_surat_izin', 'label' => 'Nomor surat izin'],
+                ['key' => 'tanggal_surat_izin', 'label' => 'Tanggal surat izin'],
+                ['key' => 'tanggal_surat_keterangan', 'label' => 'Tanggal surat keterangan'],
+                ['key' => 'institusi', 'label' => 'Nama RSUD'],
+                ['key' => 'nama_penandatangan', 'label' => 'Nama penandatangan'],
+                ['key' => 'nip_penandatangan', 'label' => 'NIP penandatangan'],
+                ['key' => 'jabatan_penandatangan', 'label' => 'Jabatan penandatangan'],
+            ];
+        }
+
         return [
             ['key' => 'nomor_surat', 'label' => 'Nomor surat'],
             ['key' => 'tabel_dasar', 'label' => 'Tabel DASAR + lokasi + tanggal'],
@@ -136,6 +196,7 @@ trait HasLetterTemplateEditor
     {
         return [
             'service_id' => $this->service_id ?: null,
+            'letter_type' => $this->letter_type,
             'name' => $this->name,
             'body' => $this->body,
             'version' => $this->version,

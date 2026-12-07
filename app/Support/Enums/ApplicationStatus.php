@@ -12,6 +12,10 @@ enum ApplicationStatus: string
     case AwaitingPaymentVerification = 'awaiting_payment_verification';
     case PaymentReuploadRequired = 'payment_reupload_required';
     case AwaitingApproval = 'awaiting_approval';
+    case AwaitingCompletionConfirmation = 'awaiting_completion_confirmation';
+    case AwaitingCompletionVerification = 'awaiting_completion_verification';
+    case CompletionRevisionRequired = 'completion_revision_required';
+    case CompletionRejected = 'completion_rejected';
     case Completed = 'completed';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
@@ -27,6 +31,10 @@ enum ApplicationStatus: string
             self::AwaitingPaymentVerification => 'Menunggu Verifikasi Pembayaran',
             self::PaymentReuploadRequired => 'Perlu Upload Ulang Bukti Pembayaran',
             self::AwaitingApproval => 'Menunggu Persetujuan',
+            self::AwaitingCompletionConfirmation => 'Menunggu Konfirmasi Selesai',
+            self::AwaitingCompletionVerification => 'Menunggu Verifikasi Penyelesaian',
+            self::CompletionRevisionRequired => 'Perlu Revisi Penyelesaian',
+            self::CompletionRejected => 'Penyelesaian Ditolak',
             self::Completed => 'Selesai',
             self::Rejected => 'Ditolak',
             self::Cancelled => 'Dibatalkan',
@@ -44,6 +52,10 @@ enum ApplicationStatus: string
             self::AwaitingPaymentVerification => 'primary',
             self::PaymentReuploadRequired => 'warning',
             self::AwaitingApproval => 'primary',
+            self::AwaitingCompletionConfirmation => 'info',
+            self::AwaitingCompletionVerification => 'primary',
+            self::CompletionRevisionRequired => 'warning',
+            self::CompletionRejected => 'danger',
             self::Completed => 'success',
             self::Rejected => 'danger',
             self::Cancelled => 'gray',
@@ -53,6 +65,44 @@ enum ApplicationStatus: string
     public function isEditable(): bool
     {
         return $this === self::Draft;
+    }
+
+    /**
+     * Status setelah surat izin terbit (tahap penyelesaian kegiatan).
+     */
+    public function isPermitIssued(): bool
+    {
+        return in_array($this, self::permitIssuedStatuses(), true);
+    }
+
+    public function isAwaitingCompletionInput(): bool
+    {
+        return in_array($this, [
+            self::AwaitingCompletionConfirmation,
+            self::CompletionRevisionRequired,
+        ], true);
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function permitIssuedStatuses(): array
+    {
+        return [
+            self::AwaitingCompletionConfirmation,
+            self::AwaitingCompletionVerification,
+            self::CompletionRevisionRequired,
+            self::CompletionRejected,
+            self::Completed,
+        ];
+    }
+
+    /**
+     * @return list<self>
+     */
+    public static function completionMenuStatuses(): array
+    {
+        return self::permitIssuedStatuses();
     }
 
     public function isInVerificationQueue(): bool
@@ -79,6 +129,10 @@ enum ApplicationStatus: string
             self::AwaitingPaymentVerification,
             self::PaymentReuploadRequired,
             self::AwaitingApproval,
+            self::AwaitingCompletionConfirmation,
+            self::AwaitingCompletionVerification,
+            self::CompletionRevisionRequired,
+            self::CompletionRejected,
             self::Completed,
             self::Rejected,
         ];
@@ -130,6 +184,10 @@ enum ApplicationStatus: string
     {
         return [
             self::AwaitingApproval,
+            self::AwaitingCompletionConfirmation,
+            self::AwaitingCompletionVerification,
+            self::CompletionRevisionRequired,
+            self::CompletionRejected,
             self::Completed,
             self::Rejected,
             self::AwaitingVerification,

@@ -3,12 +3,16 @@
 namespace App\Http\Requests\Master;
 
 use App\Http\Requests\Concerns\BaseFormRequest;
+use App\Support\Enums\LetterType;
+use Illuminate\Validation\Rule;
+
 class UpdateLetterTemplateRequest extends BaseFormRequest
 {
     public function rules(): array
     {
         return [
             'service_id' => 'nullable|uuid|exists:services,id',
+            'letter_type' => ['sometimes', 'required', Rule::enum(LetterType::class)],
             'name' => 'sometimes|required|string|max:255',
             'body' => 'sometimes|required|string',
             'version' => 'sometimes|string|max:50',

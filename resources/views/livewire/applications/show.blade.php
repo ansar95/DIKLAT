@@ -14,6 +14,9 @@
                 <x-ui.button variant="secondary" :href="route('letters.show', $letter)" wire:navigate>Lihat Surat Izin</x-ui.button>
                 <x-ui.button icon="heroicon-o-arrow-down-tray" :href="$letter->downloadUrl()">Unduh Surat Izin</x-ui.button>
             @endif
+            @if ($canConfirmCompletion)
+                <x-ui.button icon="heroicon-o-flag" :href="route('completion.confirm', $application)" wire:navigate>Konfirmasi Selesai Kegiatan</x-ui.button>
+            @endif
             @if ($application->isDraft())
                 <x-ui.button variant="outline" :href="route('applications.edit', $application)">Ubah Draft</x-ui.button>
                 <x-ui.button wire:click="submit" wire:confirm="Kirim pengajuan ini sekarang?">Kirim Pengajuan</x-ui.button>
@@ -299,6 +302,48 @@
                             <x-ui.button size="sm" icon="heroicon-o-arrow-down-tray" :href="$letter->downloadUrl()">Unduh PDF</x-ui.button>
                         @endif
                         <x-ui.button size="sm" variant="ghost" :href="$letter->verificationUrl()" target="_blank">Verifikasi QR</x-ui.button>
+                    </div>
+                </x-ui.card>
+
+                <x-ui.card title="Penyelesaian Kegiatan" subtitle="Konfirmasi selesai {{ strtolower($application->activityTypeLabel()) }}">
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between gap-3">
+                            <span class="text-text-secondary">Status</span>
+                            @if ($completion)
+                                <x-ui.badge :variant="$completion->status?->color() ?? 'gray'">{{ $completion->status?->label() }}</x-ui.badge>
+                            @else
+                                <x-ui.badge variant="info">Belum dikonfirmasi</x-ui.badge>
+                            @endif
+                        </div>
+                        @if ($completion?->submitted_at)
+                            <div class="flex justify-between gap-3">
+                                <span class="text-text-secondary">Dikirim</span>
+                                <span>{{ $completion->submitted_at->format('d/m/Y H:i') }}</span>
+                            </div>
+                        @endif
+                        @if ($completionLetter)
+                            <div class="flex justify-between gap-3">
+                                <span class="text-text-secondary">Surat Keterangan</span>
+                                <span class="text-right font-semibold">{{ $completionLetter->letter_number }}</span>
+                            </div>
+                            <div class="flex justify-between gap-3">
+                                <span class="text-text-secondary">Tanggal Terbit</span>
+                                <span>{{ $completionLetter->issued_at?->format('d/m/Y H:i') }}</span>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        @if ($canConfirmCompletion)
+                            <x-ui.button size="sm" icon="heroicon-o-flag" :href="route('completion.confirm', $application)" wire:navigate>
+                                {{ $completion?->isRevision() ? 'Perbaiki Konfirmasi' : 'Konfirmasi Selesai Kegiatan' }}
+                            </x-ui.button>
+                        @endif
+                        @if ($completionLetter)
+                            <x-ui.button size="sm" variant="outline" :href="route('letters.show', $completionLetter)" wire:navigate>Lihat Surat Keterangan</x-ui.button>
+                            @if (auth()->user()?->hasEffectivePermission('letters.download'))
+                                <x-ui.button size="sm" icon="heroicon-o-arrow-down-tray" :href="$completionLetter->downloadUrl()">Unduh PDF</x-ui.button>
+                            @endif
+                        @endif
                     </div>
                 </x-ui.card>
             @endif

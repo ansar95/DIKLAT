@@ -51,7 +51,7 @@ enum ApprovalDecision: string
     public function resultingApplicationStatus(): ApplicationStatus
     {
         return match ($this) {
-            self::Approve => ApplicationStatus::Completed,
+            self::Approve => ApplicationStatus::AwaitingCompletionConfirmation,
             self::Reject => ApplicationStatus::Rejected,
             self::ReturnVerification => ApplicationStatus::AwaitingVerification,
             self::ReturnTariff => ApplicationStatus::AwaitingTariff,

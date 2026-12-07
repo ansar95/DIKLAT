@@ -11,6 +11,7 @@ use App\Services\Approval\ApprovalService;
 use App\Services\Approval\LetterIssuanceService;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\ApprovalDecision;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -162,9 +163,9 @@ class Show extends Component
             };
 
             $this->toastSuccess($message);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->toastError($e->getMessage());
         }
     }

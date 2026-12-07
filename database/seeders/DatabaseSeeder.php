@@ -16,6 +16,8 @@ class DatabaseSeeder extends Seeder
             UserEmailTemplateSeeder::class,
             MasterDataSeeder::class,
             LetterTemplateSeeder::class,
+            ActivityCompletionSeeder::class,
+            MagangSeeder::class,
             ApplicantSeeder::class,
             ApplicationSeeder::class,
         ]);

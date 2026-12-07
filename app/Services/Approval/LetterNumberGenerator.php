@@ -2,6 +2,7 @@
 
 namespace App\Services\Approval;
 
+use App\Models\IssuedLetter;
 use App\Models\Master\Service;
 use App\Models\RegistrationSequence;
 use App\Services\Concerns\BaseService;
@@ -17,15 +18,42 @@ class LetterNumberGenerator extends BaseService
 
     public function generate(Service $service): string
     {
-        $now = now();
-        $year = (int) $now->year;
-        $month = $now->format('m');
-        $monthRoman = RomanNumeral::fromMonth((int) $now->month);
         $serviceCode = strtoupper((string) $service->code);
         $sequenceCode = (string) config('diklat.letter.sequence_code', 'SRT');
-        $key = $sequenceCode.'-'.$serviceCode;
+        $sequence = $this->nextSequence($sequenceCode.'-'.$serviceCode, (int) now()->year);
 
-        $sequence = DB::transaction(function () use ($key, $year) {
+        return $this->format($this->letterNumberSettings->format(), $serviceCode, $sequence);
+    }
+
+    /**
+     * Nomor Surat Keterangan Selesai: format & prefix mengikuti pengaturan nomor surat,
+     * tetapi memakai urutan tersendiri dan kode surat sendiri agar tidak bentrok dengan Surat Izin.
+     */
+    public function generateForCompletion(Service $service): string
+    {
+        $serviceCode = strtoupper((string) $service->code);
+        $permitCode = (string) config('diklat.letter.sequence_code', 'SRT');
+        $completionCode = (string) config('diklat.completion_letter.sequence_code', 'SKS');
+        $format = $this->letterNumberSettings->format();
+
+        if ($permitCode !== '' && str_contains($format, $permitCode)) {
+            $format = str_replace($permitCode, $completionCode, $format);
+            $formatServiceCode = $serviceCode;
+        } else {
+            $formatServiceCode = $completionCode.'-'.$serviceCode;
+        }
+
+        do {
+            $sequence = $this->nextSequence($completionCode.'-'.$serviceCode, (int) now()->year);
+            $number = $this->format($format, $formatServiceCode, $sequence);
+        } while (IssuedLetter::withTrashed()->where('letter_number', $number)->exists());
+
+        return $number;
+    }
+
+    protected function nextSequence(string $key, int $year): int
+    {
+        return DB::transaction(function () use ($key, $year) {
             $row = RegistrationSequence::query()
                 ->where('service_code', $key)
                 ->where('year', $year)
@@ -50,21 +78,22 @@ class LetterNumberGenerator extends BaseService
 
             return (int) $row->last_sequence;
         });
+    }
 
+    protected function format(string $format, string $serviceCode, int $sequence): string
+    {
+        $now = now();
         $settings = $this->letterNumberSettings->all();
-        $padding = $settings['sequence_padding'];
-        $prefix = $settings['prefix'];
-        $format = $settings['format'];
 
         return str_replace(
             ['{PREFIX}', '{SERVICE}', '{YEAR}', '{MONTH_ROMAN}', '{MONTH}', '{SEQ}'],
             [
-                $prefix,
+                $settings['prefix'],
                 $serviceCode,
-                (string) $year,
-                $monthRoman,
-                $month,
-                str_pad((string) $sequence, $padding, '0', STR_PAD_LEFT),
+                (string) $now->year,
+                RomanNumeral::fromMonth((int) $now->month),
+                $now->format('m'),
+                str_pad((string) $sequence, $settings['sequence_padding'], '0', STR_PAD_LEFT),
             ],
             $format,
         );

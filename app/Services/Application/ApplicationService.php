@@ -7,7 +7,6 @@ use App\Events\Application\ApplicationCreated;
 use App\Events\Application\ApplicationSubmitted;
 use App\Events\Application\ApplicationUpdated;
 use App\Models\Application;
-use App\Models\ApplicationDocument;
 use App\Models\Master\Service;
 use App\Models\Master\ServiceRequirement;
 use App\Models\User;
@@ -297,6 +296,7 @@ class ApplicationService extends MasterService
             $requirement = ServiceRequirement::query()
                 ->whereKey($requirementId)
                 ->where('service_id', $application->service_id)
+                ->forApplication()
                 ->firstOrFail();
 
             $existing = $application->documents()
@@ -377,6 +377,7 @@ class ApplicationService extends MasterService
 
         $required = ServiceRequirement::query()
             ->where('service_id', $application->service_id)
+            ->forApplication()
             ->active()
             ->where('is_required', true)
             ->get(['id', 'name']);

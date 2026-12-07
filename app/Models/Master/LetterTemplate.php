@@ -3,6 +3,7 @@
 namespace App\Models\Master;
 
 use App\Models\BaseModel;
+use App\Support\Enums\LetterType;
 use Database\Factories\Master\LetterTemplateFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ class LetterTemplate extends BaseModel
 
     protected $fillable = [
         'service_id',
+        'letter_type',
         'name',
         'body',
         'version',
@@ -26,6 +28,7 @@ class LetterTemplate extends BaseModel
     protected function casts(): array
     {
         return [
+            'letter_type' => LetterType::class,
             'is_active' => 'boolean',
         ];
     }
@@ -43,6 +46,11 @@ class LetterTemplate extends BaseModel
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function scopeOfLetterType(Builder $query, LetterType $type): Builder
+    {
+        return $query->where('letter_type', $type->value);
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder

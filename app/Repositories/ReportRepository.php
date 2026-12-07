@@ -13,6 +13,7 @@ use App\Models\LoginLog;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\ApplicationType;
 use App\Support\Enums\InvoiceStatus;
+use App\Support\Enums\LetterType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator as Paginator;
@@ -37,7 +38,7 @@ class ReportRepository implements ReportRepositoryInterface
 
         $research = (clone $base)->where('type', ApplicationType::ResearchPermit->value)->count();
         $dataCollection = (clone $base)->where('type', ApplicationType::DataCollectionPermit->value)->count();
-        $letters = $this->filteredLetters($filters)->count();
+        $letters = $this->filteredLetters(array_merge($filters, ['letter_type' => LetterType::Permit->value]))->count();
         $revenue = (float) $this->filteredPaidInvoices($filters)->sum('total_amount');
         $rejected = (int) ($byStatus[ApplicationStatus::Rejected->value] ?? 0);
         $revisionRequired = (int) ($byStatus[ApplicationStatus::RevisionRequired->value] ?? 0);
@@ -277,7 +278,7 @@ class ReportRepository implements ReportRepositoryInterface
 
     protected function enrichApplicationRow(Application $application): Application
     {
-        if ($application->status === ApplicationStatus::Completed
+        if ($application->isPermitIssued()
             && $application->issuedLetter
             && $application->submitted_at
             && $application->issuedLetter->issued_at) {
@@ -484,6 +485,10 @@ class ReportRepository implements ReportRepositoryInterface
             $query->where('signatory_id', $filters['signatory_id']);
         }
 
+        if (! empty($filters['letter_type'])) {
+            $query->where('issued_letters.letter_type', $filters['letter_type']);
+        }
+
         if ($start = $this->periodStart($filters)) {
             $query->where('issued_at', '>=', $start);
         }
@@ -623,8 +628,12 @@ class ReportRepository implements ReportRepositoryInterface
     protected function averageSlaDays(array $filters): float
     {
         $query = $this->filteredApplications($filters)
-            ->where('applications.status', ApplicationStatus::Completed->value)
+            ->whereIn('applications.status', array_map(
+                fn (ApplicationStatus $status) => $status->value,
+                ApplicationStatus::permitIssuedStatuses(),
+            ))
             ->join('issued_letters', 'issued_letters.application_id', '=', 'applications.id')
+            ->where('issued_letters.letter_type', LetterType::Permit->value)
             ->whereNotNull('applications.submitted_at')
             ->whereNull('issued_letters.deleted_at')
             ->selectRaw($this->averageSlaExpression().' as avg_days');

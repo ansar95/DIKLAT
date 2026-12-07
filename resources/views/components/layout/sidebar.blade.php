@@ -21,6 +21,7 @@
     $navigation = collect(config('navigation.main', []))
         ->filter(fn (array $item) => config('diklat.modules.'.$item['module'], true) || ($item['disabled'] ?? false))
         ->reject(fn (array $item) => ($item['only_pemohon'] ?? false) && ! $authUser?->isPemohon())
+        ->reject(fn (array $item) => ($item['only_magang_portal'] ?? false) && ! $authUser?->isMagangPortalUser())
         ->map(function (array $item) use ($canSeeNavItem) {
             if (! empty($item['children'])) {
                 $item['children'] = collect($item['children'])

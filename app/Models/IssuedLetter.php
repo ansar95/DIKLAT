@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Master\LetterTemplate;
 use App\Models\Master\Signatory;
 use App\Support\Enums\IssuedLetterStatus;
+use App\Support\Enums\LetterType;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class IssuedLetter extends BaseModel
@@ -13,9 +14,11 @@ class IssuedLetter extends BaseModel
 
     protected $fillable = [
         'application_id',
+        'letter_type',
         'letter_template_id',
         'signatory_id',
         'approval_id',
+        'activity_completion_id',
         'letter_number',
         'verification_uuid',
         'body_html',
@@ -31,6 +34,7 @@ class IssuedLetter extends BaseModel
     protected function casts(): array
     {
         return [
+            'letter_type' => LetterType::class,
             'status' => IssuedLetterStatus::class,
             'issued_at' => 'datetime',
             'emailed_at' => 'datetime',
@@ -58,9 +62,29 @@ class IssuedLetter extends BaseModel
         return $this->belongsTo(ApplicationApproval::class, 'approval_id');
     }
 
+    public function activityCompletion(): BelongsTo
+    {
+        return $this->belongsTo(ActivityCompletion::class, 'activity_completion_id');
+    }
+
     public function issuer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');
+    }
+
+    public function isCompletion(): bool
+    {
+        return $this->letter_type === LetterType::Completion;
+    }
+
+    public function typeLabel(): string
+    {
+        return ($this->letter_type ?? LetterType::Permit)->label();
+    }
+
+    public function typeColor(): string
+    {
+        return ($this->letter_type ?? LetterType::Permit)->color();
     }
 
     public function pdfUrl(): ?string

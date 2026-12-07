@@ -9,6 +9,7 @@ use App\Livewire\Concerns\InteractsWithToast;
 use App\Livewire\Concerns\WithPageMeta;
 use App\Livewire\MasterData\Concerns\ValidatesWithFormRequest;
 use App\Services\Payment\PaymentService;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -170,7 +171,7 @@ class Show extends Component
             ]);
 
             $this->redirect(route('dashboard'), navigate: true);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
             $this->toastError($e->getMessage());

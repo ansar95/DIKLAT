@@ -3,8 +3,8 @@
 namespace App\Services\Approval;
 
 use App\DTOs\Approval\ApprovalDecisionData;
-use App\Events\Approval\ApplicationApproved;
 use App\Events\Approval\ApplicationApprovalRejected;
+use App\Events\Approval\ApplicationApproved;
 use App\Events\Approval\ApplicationReturnedToStage;
 use App\Models\Application;
 use App\Models\ApplicationApproval;
@@ -158,9 +158,10 @@ class ApprovalService extends BaseService
     protected function approve(Application $application, ApplicationApproval $approval, ?string $notes): Application
     {
         $oldStatus = $application->status;
+        $newStatus = ApplicationStatus::AwaitingCompletionConfirmation;
 
         $application->update([
-            'status' => ApplicationStatus::Completed->value,
+            'status' => $newStatus->value,
         ]);
 
         $this->auditService->record(
@@ -168,7 +169,7 @@ class ApprovalService extends BaseService
             ApplicationActivityType::ApplicationApproved,
             'Permohonan disetujui pada tahap persetujuan akhir.',
             ['status' => $oldStatus?->value],
-            ['status' => ApplicationStatus::Completed->value, 'notes' => $notes],
+            ['status' => $newStatus->value, 'notes' => $notes],
         );
 
         if (filled($notes)) {
@@ -182,9 +183,9 @@ class ApprovalService extends BaseService
         $this->auditService->record(
             $application->fresh(),
             ApplicationActivityType::StatusChanged,
-            'Status berubah menjadi Selesai.',
+            'Status berubah menjadi '.$newStatus->label().'.',
             ['status' => $oldStatus?->value],
-            ['status' => ApplicationStatus::Completed->value],
+            ['status' => $newStatus->value],
         );
 
         $this->letterIssuanceService->issue($application->fresh(['applicant', 'service']), $approval);

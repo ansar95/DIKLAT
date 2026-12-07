@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Support\Enums;
+
+/**
+ * Status jadwal seminar magang.
+ *
+ * Alur: Draft → Terjadwal → Selesai; Draft/Terjadwal → Dibatalkan.
+ */
+enum MagangSeminarJadwalStatus: string
+{
+    case Draft = 'draft';
+    case Scheduled = 'scheduled';
+    case Completed = 'completed';
+    case Cancelled = 'cancelled';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Draft => 'Draft',
+            self::Scheduled => 'Terjadwal',
+            self::Completed => 'Selesai',
+            self::Cancelled => 'Dibatalkan',
+        };
+    }
+
+    public function color(): string
+    {
+        return match ($this) {
+            self::Draft => 'gray',
+            self::Scheduled => 'info',
+            self::Completed => 'success',
+            self::Cancelled => 'danger',
+        };
+    }
+
+    public function isActive(): bool
+    {
+        return in_array($this, [self::Draft, self::Scheduled], true);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function activeValues(): array
+    {
+        return [self::Draft->value, self::Scheduled->value];
+    }
+}

@@ -3,6 +3,7 @@
 namespace App\Models\Master;
 
 use App\Models\BaseModel;
+use App\Support\Enums\RequirementCategory;
 use Database\Factories\Master\ServiceFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -42,7 +43,14 @@ class Service extends BaseModel
 
     public function requirements(): HasMany
     {
-        return $this->hasMany(ServiceRequirement::class);
+        return $this->hasMany(ServiceRequirement::class)
+            ->where('category', RequirementCategory::Application->value);
+    }
+
+    public function postActivityRequirements(): HasMany
+    {
+        return $this->hasMany(ServiceRequirement::class)
+            ->where('category', RequirementCategory::PostActivity->value);
     }
 
     public function tariffs(): HasMany

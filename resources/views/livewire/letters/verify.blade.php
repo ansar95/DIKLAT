@@ -2,13 +2,13 @@
     <x-ui.card class="overflow-hidden">
         <div class="border-b border-border bg-slate-50 px-6 py-5 dark:bg-slate-900">
             <p class="text-xs font-semibold uppercase tracking-wide text-text-secondary">Hasil Verifikasi</p>
-            <h1 class="mt-1 text-2xl font-semibold tracking-tight">Keaslian Surat Izin</h1>
+            <h1 class="mt-1 text-2xl font-semibold tracking-tight">Keaslian {{ $letter?->typeLabel() ?? 'Surat' }}</h1>
         </div>
 
         <div class="space-y-6 px-6 py-6">
             @if (! $letter)
-                <x-ui.alert type="danger" title="Surat tidak ditemukan">
-                    QR Code tidak dikenali atau surat belum terdaftar dalam sistem.
+                <x-ui.alert type="danger" title="SURAT TIDAK DITEMUKAN">
+                    Surat yang Anda verifikasi tidak ditemukan dalam sistem.
                 </x-ui.alert>
                 <x-ui.empty-state
                     title="Tidak Valid"
@@ -27,8 +27,16 @@
 
                 <div class="ds-grid-2 text-sm">
                     <div>
+                        <p class="text-xs text-text-secondary">Jenis Surat</p>
+                        <p class="font-semibold">{{ $letter->isCompletion() ? 'Surat Keterangan Telah Selesai Melaksanakan '.$letter->application?->activityTypeLabel() : $letter->typeLabel() }}</p>
+                    </div>
+                    <div>
                         <p class="text-xs text-text-secondary">Nomor Surat</p>
                         <p class="font-semibold">{{ $letter->letter_number }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-text-secondary">Jenis Kegiatan</p>
+                        <p class="font-medium">{{ $letter->application?->activityTypeLabel() }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-text-secondary">Tanggal Terbit</p>

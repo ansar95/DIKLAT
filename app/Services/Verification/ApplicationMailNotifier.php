@@ -3,6 +3,7 @@
 namespace App\Services\Verification;
 
 use App\Mail\TemplatedApplicationMail;
+use App\Models\ActivityCompletion;
 use App\Models\Application;
 use App\Models\Invoice;
 use App\Models\IssuedLetter;
@@ -174,6 +175,74 @@ class ApplicationMailNotifier extends BaseService
             'catatan_pengembalian' => $notes,
             'status' => $decision->resultingApplicationStatus()->label(),
         ]);
+    }
+
+    public function sendCompletionSubmitted(Application $application, ActivityCompletion $completion): void
+    {
+        $this->send($application, 'COMPLETION_SUBMITTED', null, $this->completionVariables($application, $completion, [
+            'status' => 'Menunggu Verifikasi Penyelesaian',
+        ]));
+    }
+
+    public function sendCompletionRevisionRequired(Application $application, ActivityCompletion $completion, string $notesSummary): void
+    {
+        $this->send($application, 'COMPLETION_REVISION_REQUIRED', null, $this->completionVariables($application, $completion, [
+            'status' => 'Perlu Revisi Penyelesaian',
+            'catatan_revisi' => nl2br(e($notesSummary)),
+        ]));
+    }
+
+    public function sendCompletionApproved(Application $application, ActivityCompletion $completion): void
+    {
+        $this->send($application, 'COMPLETION_APPROVED', null, $this->completionVariables($application, $completion, [
+            'status' => 'Selesai',
+            'catatan_verifikasi' => nl2br(e($completion->decision_notes ?: '-')),
+        ]));
+    }
+
+    public function sendCompletionRejected(Application $application, ActivityCompletion $completion, string $notes): void
+    {
+        $this->send($application, 'COMPLETION_REJECTED', null, $this->completionVariables($application, $completion, [
+            'status' => 'Penyelesaian Ditolak',
+            'catatan_penolakan' => nl2br(e($notes)),
+        ]));
+    }
+
+    public function sendCompletionLetterIssued(Application $application, IssuedLetter $letter): void
+    {
+        $application->loadMissing(['applicant', 'service', 'activityCompletion']);
+        $disk = config('diklat.letter.disk', 'public');
+
+        $this->send($application, 'COMPLETION_LETTER_ISSUED', null, $this->completionVariables($application, $application->activityCompletion, [
+            'nomor_surat' => $letter->letter_number,
+            'tanggal_terbit' => $letter->issued_at?->format('d/m/Y') ?? now()->format('d/m/Y'),
+            'status' => 'Selesai',
+            'url_verifikasi' => $letter->verificationUrl(),
+            'tautan_verifikasi' => '<a href="'.e($letter->verificationUrl()).'">Verifikasi keaslian surat</a>',
+        ]), [
+            [
+                'path' => Storage::disk($disk)->path($letter->pdf_path),
+                'name' => 'Surat-Keterangan-Selesai-'.str_replace('/', '-', $letter->letter_number).'.pdf',
+                'mime' => 'application/pdf',
+            ],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    protected function completionVariables(Application $application, ?ActivityCompletion $completion, array $extra = []): array
+    {
+        $url = route('completion.confirm', $application);
+
+        return array_merge([
+            'jenis_kegiatan' => $application->activityTypeLabel(),
+            'tanggal_pelaksanaan' => $completion?->periodLabel() ?? '-',
+            'nomor_surat_izin' => $application->issuedLetter?->letter_number ?? '-',
+            'url_konfirmasi' => $url,
+            'tautan_konfirmasi' => '<a href="'.e($url).'">Buka halaman konfirmasi penyelesaian</a>',
+        ], $extra);
     }
 
     /**

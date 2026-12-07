@@ -10,6 +10,7 @@ use App\Livewire\MasterData\Concerns\ValidatesWithFormRequest;
 use App\Services\Payment\PaymentVerificationService;
 use App\Support\Enums\PaymentSubmissionStatus;
 use App\Support\Enums\PaymentVerificationDecision;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -118,7 +119,7 @@ class Show extends Component
             };
 
             $this->toastSuccess($message);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
             $this->toastError($e->getMessage());

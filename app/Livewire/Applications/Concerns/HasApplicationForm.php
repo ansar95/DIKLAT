@@ -491,6 +491,7 @@ trait HasApplicationForm
         if ($this->service_id) {
             $requirements = ServiceRequirement::query()
                 ->where('service_id', $this->service_id)
+                ->forApplication()
                 ->active()
                 ->orderBy('sort_order')
                 ->get();

@@ -218,6 +218,6 @@ class DashboardTest extends TestCase
         $this->assertSame(2, $overview['total']);
         $this->assertSame(1, collect($overview['status_items'])->firstWhere('key', 'draft')['value']);
         $this->assertSame(1, collect($overview['status_items'])->firstWhere('key', 'awaiting_payment')['value']);
-        $this->assertCount(3, $overview['quick_actions']);
+        $this->assertCount(5, $overview['quick_actions']);
     }
 }

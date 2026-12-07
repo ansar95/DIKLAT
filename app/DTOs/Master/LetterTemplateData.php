@@ -3,6 +3,7 @@
 namespace App\DTOs\Master;
 
 use App\DTOs\Concerns\BaseDto;
+use App\Support\Enums\LetterType;
 
 class LetterTemplateData extends BaseDto
 {
@@ -12,6 +13,7 @@ class LetterTemplateData extends BaseDto
         public string $body,
         public string $version,
         public bool $is_active,
+        public string $letter_type = 'permit',
     ) {}
 
     public static function fromArray(array $data): static
@@ -22,6 +24,8 @@ class LetterTemplateData extends BaseDto
             body: $data['body'] ?? '',
             version: $data['version'] ?? '',
             is_active: $data['is_active'] ?? true,
+            letter_type: LetterType::tryFrom((string) ($data['letter_type'] ?? ''))?->value
+                ?? LetterType::Permit->value,
         );
     }
 
@@ -29,6 +33,7 @@ class LetterTemplateData extends BaseDto
     {
         return [
             'service_id' => $this->service_id,
+            'letter_type' => $this->letter_type,
             'name' => $this->name,
             'body' => $this->body,
             'version' => $this->version,

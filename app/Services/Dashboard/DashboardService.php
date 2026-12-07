@@ -165,7 +165,9 @@ class DashboardService extends BaseService
             ['key' => 'awaiting_payment', 'label' => 'Menunggu Pembayaran', 'value' => $counts['awaiting_payment'], 'tone' => 'warning', 'href' => route('applications.awaiting-payment'), 'hint' => 'Segera unggah bukti bayar'],
             ['key' => 'awaiting_payment_verification', 'label' => 'Verifikasi Pembayaran', 'value' => $counts['awaiting_payment_verification'], 'tone' => 'primary', 'href' => route('payments.index'), 'hint' => 'Bukti bayar sedang dicek'],
             ['key' => 'awaiting_approval', 'label' => 'Menunggu Persetujuan', 'value' => $counts['awaiting_approval'], 'tone' => 'primary', 'href' => route('applications.awaiting-approval'), 'hint' => 'Proses persetujuan akhir'],
-            ['key' => 'completed', 'label' => 'Selesai / Surat Terbit', 'value' => $counts['completed'], 'tone' => 'success', 'href' => route('letters.mine'), 'hint' => 'Unduh surat izin yang sudah terbit'],
+            ['key' => 'awaiting_completion_confirmation', 'label' => 'Konfirmasi Selesai Kegiatan', 'value' => $counts['awaiting_completion_confirmation'], 'tone' => 'secondary', 'href' => route('completion.mine'), 'hint' => 'Surat izin terbit — konfirmasi setelah kegiatan selesai'],
+            ['key' => 'awaiting_completion_verification', 'label' => 'Verifikasi Penyelesaian', 'value' => $counts['awaiting_completion_verification'], 'tone' => 'primary', 'href' => route('completion.mine'), 'hint' => 'Konfirmasi selesai sedang diperiksa DIKLAT'],
+            ['key' => 'completed', 'label' => 'Selesai', 'value' => $counts['completed'], 'tone' => 'success', 'href' => route('letters.mine'), 'hint' => 'Unduh surat izin & surat keterangan selesai'],
             ['key' => 'rejected', 'label' => 'Ditolak', 'value' => $counts['rejected'], 'tone' => 'danger', 'href' => route('applications.rejected'), 'hint' => 'Pengajuan tidak disetujui'],
         ];
     }
@@ -179,7 +181,8 @@ class DashboardService extends BaseService
             ['label' => 'Buat Pengajuan', 'href' => route('applications.create'), 'icon' => 'heroicon-o-document-plus', 'description' => 'Ajukan izin penelitian atau pengambilan data'],
             ['label' => 'Pengajuan Saya', 'href' => route('applications.index'), 'icon' => 'heroicon-o-clipboard-document-list', 'description' => 'Lihat seluruh pengajuan milik Anda'],
             ['label' => 'Pembayaran', 'href' => route('payments.index'), 'icon' => 'heroicon-o-credit-card', 'description' => 'Cek tagihan dan unggah bukti bayar'],
-            ['label' => 'Surat Izin', 'href' => route('letters.mine'), 'icon' => 'heroicon-o-document-arrow-down', 'description' => 'Preview dan unduh surat izin terbit'],
+            ['label' => 'Kegiatan Saya', 'href' => route('completion.mine'), 'icon' => 'heroicon-o-flag', 'description' => 'Konfirmasi selesai kegiatan setelah surat izin terbit'],
+            ['label' => 'Surat Saya', 'href' => route('letters.mine'), 'icon' => 'heroicon-o-document-arrow-down', 'description' => 'Preview dan unduh surat izin & surat keterangan selesai'],
         ];
     }
 
@@ -203,6 +206,13 @@ class DashboardService extends BaseService
                 'label' => 'Ada tagihan menunggu pembayaran',
                 'value' => (string) $counts['awaiting_payment'],
                 'href' => route('payments.awaiting'),
+            ];
+        }
+        if (($counts['awaiting_completion_confirmation'] ?? 0) > 0) {
+            $alerts[] = [
+                'label' => 'Ada kegiatan yang menunggu konfirmasi selesai',
+                'value' => (string) $counts['awaiting_completion_confirmation'],
+                'href' => route('completion.mine'),
             ];
         }
         if (($counts['draft'] ?? 0) > 0) {
@@ -233,6 +243,8 @@ class DashboardService extends BaseService
             ['key' => 'awaiting_payment_verification', 'label' => 'Menunggu Verifikasi Pembayaran', 'value' => $counts['awaiting_payment_verification'], 'icon' => 'heroicon-o-check-badge', 'tone' => 'primary', 'href' => route('payment-verification.awaiting')],
             ['key' => 'awaiting_approval', 'label' => 'Menunggu Persetujuan', 'value' => $counts['awaiting_approval'], 'icon' => 'heroicon-o-shield-check', 'tone' => 'primary', 'href' => route('approvals.awaiting')],
             ['key' => 'letters_issued', 'label' => 'Surat Terbit', 'value' => $counts['letters_issued'], 'icon' => 'heroicon-o-envelope-open', 'tone' => 'success', 'href' => route('approvals.issued')],
+            ['key' => 'awaiting_completion_verification', 'label' => 'Menunggu Verifikasi Penyelesaian', 'value' => $counts['awaiting_completion_verification'], 'icon' => 'heroicon-o-flag', 'tone' => 'primary', 'href' => route('completion.awaiting-verification')],
+            ['key' => 'completion_letters', 'label' => 'Surat Keterangan Selesai', 'value' => $counts['completion_letters'], 'icon' => 'heroicon-o-document-check', 'tone' => 'success', 'href' => route('completion.completed')],
             ['key' => 'rejected', 'label' => 'Permohonan Ditolak', 'value' => $counts['rejected'], 'icon' => 'heroicon-o-x-circle', 'tone' => 'danger', 'href' => route('applications.rejected')],
         ];
     }

@@ -142,7 +142,7 @@ class ApprovalAndLetterTest extends TestCase
             ->assertHasNoErrors();
 
         $application->refresh();
-        $this->assertSame(ApplicationStatus::Completed, $application->status);
+        $this->assertSame(ApplicationStatus::AwaitingCompletionConfirmation, $application->status);
         $this->assertNotNull($application->issuedLetter);
         $this->assertSame(IssuedLetterStatus::Valid, $application->issuedLetter->status);
         Storage::disk('public')->assertExists($application->issuedLetter->pdf_path);

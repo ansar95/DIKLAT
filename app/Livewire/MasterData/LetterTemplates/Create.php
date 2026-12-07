@@ -9,6 +9,7 @@ use App\Livewire\Concerns\WithPageMeta;
 use App\Livewire\MasterData\Concerns\ValidatesWithFormRequest;
 use App\Livewire\MasterData\LetterTemplates\Concerns\HasLetterTemplateEditor;
 use App\Services\Master\ServiceService;
+use App\Support\Enums\LetterType;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -17,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 #[Layout('components.layouts.app')]
-#[Title('Tambah Template Surat Izin')]
+#[Title('Tambah Template Surat')]
 class Create extends Component
 {
     use HasLetterTemplateEditor;
@@ -25,7 +26,7 @@ class Create extends Component
     use ValidatesWithFormRequest;
     use WithPageMeta;
 
-    public string $title = 'Tambah Template Surat Izin';
+    public string $title = 'Tambah Template Surat';
 
     public string $description = 'Buat template baru dengan editor mirip Word. Placeholder akan terisi otomatis saat surat diterbitkan.';
 
@@ -42,6 +43,7 @@ class Create extends Component
         return view('livewire.master-data.letter-templates.edit', [
             'services' => $serviceService->list(['per_page' => 100, 'status' => 'active'])->getCollection(),
             'placeholders' => $this->placeholders(),
+            'letterTypes' => LetterType::cases(),
             'mode' => 'create',
         ])->layout('components.layouts.app', ['title' => $this->title]);
     }
@@ -53,7 +55,7 @@ class Create extends Component
         try {
             $validated = $this->validateFormRequest(StoreLetterTemplateRequest::class, $this->formPayload());
             $record = $create->execute($validated);
-            $this->toastSuccess('Template surat izin berhasil ditambahkan.');
+            $this->toastSuccess('Template surat berhasil ditambahkan.');
             $this->redirect(route('master-data.letter-templates.edit', $record->id), navigate: true);
         } catch (ValidationException|HttpExceptionInterface $e) {
             throw $e;

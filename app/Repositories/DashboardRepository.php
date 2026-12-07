@@ -10,6 +10,7 @@ use App\Models\IssuedLetter;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\ApplicationType;
 use App\Support\Enums\InvoiceStatus;
+use App\Support\Enums\LetterType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -49,6 +50,10 @@ class DashboardRepository implements DashboardRepositoryInterface
             'letters_issued' => $letters,
             'rejected' => (int) ($byStatus[ApplicationStatus::Rejected->value] ?? 0),
             'completed' => (int) ($byStatus[ApplicationStatus::Completed->value] ?? 0),
+            'awaiting_completion_confirmation' => (int) ($byStatus[ApplicationStatus::AwaitingCompletionConfirmation->value] ?? 0)
+                + (int) ($byStatus[ApplicationStatus::CompletionRevisionRequired->value] ?? 0),
+            'awaiting_completion_verification' => (int) ($byStatus[ApplicationStatus::AwaitingCompletionVerification->value] ?? 0),
+            'completion_letters' => $this->filteredLetters($filters, LetterType::Completion)->count(),
         ];
     }
 
@@ -257,8 +262,12 @@ class DashboardRepository implements DashboardRepositoryInterface
     public function averageSlaDays(array $filters = []): float
     {
         $query = $this->filteredApplications($filters)
-            ->where('applications.status', ApplicationStatus::Completed->value)
+            ->whereIn('applications.status', array_map(
+                fn (ApplicationStatus $status) => $status->value,
+                ApplicationStatus::permitIssuedStatuses(),
+            ))
             ->join('issued_letters', 'issued_letters.application_id', '=', 'applications.id')
+            ->where('issued_letters.letter_type', LetterType::Permit->value)
             ->whereNotNull('applications.submitted_at')
             ->whereNull('issued_letters.deleted_at')
             ->selectRaw($this->averageSlaExpression().' as avg_days');
@@ -356,9 +365,11 @@ class DashboardRepository implements DashboardRepositoryInterface
     /**
      * @param  array<string, mixed>  $filters
      */
-    protected function filteredLetters(array $filters = []): Builder
+    protected function filteredLetters(array $filters = [], LetterType $type = LetterType::Permit): Builder
     {
-        $query = IssuedLetter::query()->whereNull('deleted_at');
+        $query = IssuedLetter::query()
+            ->whereNull('deleted_at')
+            ->where('letter_type', $type->value);
 
         if ($this->hasApplicationFilters($filters)) {
             $ids = $this->filteredApplications($filters)->select('applications.id');

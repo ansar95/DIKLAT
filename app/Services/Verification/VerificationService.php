@@ -296,6 +296,7 @@ class VerificationService extends BaseService
 
         $required = ServiceRequirement::query()
             ->where('service_id', $application->service_id)
+            ->forApplication()
             ->active()
             ->where('is_required', true)
             ->get();

@@ -11,6 +11,15 @@
 
     @include('livewire.reports.partials.filter-panel', ['options' => $options, 'showType' => false])
 
+    <div class="mb-4 max-w-xs">
+        <x-ui.select name="letter_type" label="Jenis Surat" wire:model.live="letter_type">
+            <option value="">Semua jenis surat</option>
+            @foreach ($letterTypes as $letterType)
+                <option value="{{ $letterType->value }}">{{ $letterType->label() }}</option>
+            @endforeach
+        </x-ui.select>
+    </div>
+
     <div wire:loading.delay class="mb-4">
         <x-ui.skeleton variant="table-row" :lines="5" />
     </div>
@@ -22,6 +31,7 @@
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">
                         <button type="button" wire:click="sortBy('letter_number')">Nomor Surat</button>
                     </th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Jenis Surat</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Registrasi / Pemohon</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Penandatangan</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">
@@ -37,6 +47,9 @@
                 @foreach ($records as $record)
                     <tr class="border-t border-border dark:border-slate-800" wire:key="archive-letter-{{ $record->id }}">
                         <td class="px-5 py-3 text-sm font-semibold">{{ $record->letter_number }}</td>
+                        <td class="px-5 py-3">
+                            <x-ui.badge :variant="$record->typeColor()">{{ $record->typeLabel() }}</x-ui.badge>
+                        </td>
                         <td class="px-5 py-3 text-sm">
                             <p class="font-medium">{{ $record->application?->displayNumber() }}</p>
                             <p class="text-xs text-text-secondary">{{ $record->application?->applicant?->full_name }}</p>
@@ -66,7 +79,7 @@
                 @endforeach
             @else
                 <tr>
-                    <td colspan="7" class="px-5 py-10">
+                    <td colspan="8" class="px-5 py-10">
                         <x-ui.empty-state title="Belum ada arsip surat" description="Surat yang diterbitkan akan tersimpan di sini." icon="heroicon-o-archive-box" />
                     </td>
                 </tr>

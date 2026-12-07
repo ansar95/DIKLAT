@@ -42,6 +42,25 @@ enum ApplicationActivityType: string
     case LetterEmailed = 'letter_emailed';
     case LetterResent = 'letter_resent';
     case LetterRegenerated = 'letter_regenerated';
+    case CompletionCreated = 'completion_created';
+    case CompletionDraftSaved = 'completion_draft_saved';
+    case CompletionSubmitted = 'completion_submitted';
+    case CompletionResubmitted = 'completion_resubmitted';
+    case CompletionDocumentUploaded = 'completion_document_uploaded';
+    case CompletionDocumentApproved = 'completion_document_approved';
+    case CompletionDocumentRevisionRequested = 'completion_document_revision';
+    case CompletionDocumentRejected = 'completion_document_rejected';
+    case CompletionRevisionRequested = 'completion_revision_requested';
+    case CompletionApproved = 'completion_approved';
+    case CompletionRejected = 'completion_rejected';
+    case CompletionLetterIssued = 'completion_letter_issued';
+    case CompletionLetterDownloaded = 'completion_letter_downloaded';
+    case CompletionLetterEmailed = 'completion_letter_emailed';
+
+    public function isCompletionActivity(): bool
+    {
+        return str_starts_with($this->value, 'completion_');
+    }
 
     public function label(): string
     {
@@ -84,6 +103,20 @@ enum ApplicationActivityType: string
             self::LetterEmailed => 'Email surat dikirim',
             self::LetterResent => 'Surat dikirim ulang melalui email',
             self::LetterRegenerated => 'Surat izin digenerate ulang',
+            self::CompletionCreated => 'Konfirmasi penyelesaian dibuat',
+            self::CompletionDraftSaved => 'Draft konfirmasi penyelesaian disimpan',
+            self::CompletionSubmitted => 'Konfirmasi penyelesaian dikirim',
+            self::CompletionResubmitted => 'Revisi konfirmasi penyelesaian dikirim',
+            self::CompletionDocumentUploaded => 'Dokumen pasca kegiatan diunggah',
+            self::CompletionDocumentApproved => 'Dokumen pasca kegiatan disetujui',
+            self::CompletionDocumentRevisionRequested => 'Dokumen pasca kegiatan perlu revisi',
+            self::CompletionDocumentRejected => 'Dokumen pasca kegiatan ditolak',
+            self::CompletionRevisionRequested => 'Revisi penyelesaian diminta',
+            self::CompletionApproved => 'Penyelesaian kegiatan disetujui',
+            self::CompletionRejected => 'Penyelesaian kegiatan ditolak',
+            self::CompletionLetterIssued => 'Surat keterangan selesai diterbitkan',
+            self::CompletionLetterDownloaded => 'Surat keterangan selesai diunduh',
+            self::CompletionLetterEmailed => 'Email surat keterangan selesai dikirim',
         };
     }
 }

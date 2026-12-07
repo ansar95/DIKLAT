@@ -3,14 +3,17 @@
 namespace App\Livewire\MasterData;
 
 use App\Livewire\Concerns\WithPageMeta;
+use App\Models\AppSetting;
+use App\Models\Master\AssessmentPredicate;
 use App\Models\Master\BankAccount;
 use App\Models\Master\Campus;
+use App\Models\Master\ClinicalInstructor;
 use App\Models\Master\EducationLevel;
 use App\Models\Master\EmailTemplate;
 use App\Models\Master\HospitalUnit;
-use App\Models\AppSetting;
 use App\Models\Master\LetterTemplate;
 use App\Models\Master\Major;
+use App\Models\Master\MonitoringAspect;
 use App\Models\Master\ResearchType;
 use App\Models\Master\Service;
 use App\Models\Master\ServiceRequirement;
@@ -80,11 +83,32 @@ class Index extends Component
                 'count' => Major::count(),
             ],
             [
-                'label' => 'Unit Instalasi',
-                'description' => 'Unit tujuan penelitian di RSUD Daya.',
+                'label' => 'Unit Instalasi / Ruangan',
+                'description' => 'Unit tujuan penelitian dan ruangan penempatan magang di RSUD Daya.',
                 'route' => 'master-data.hospital-units',
                 'icon' => 'heroicon-o-building-library',
                 'count' => HospitalUnit::count(),
+            ],
+            [
+                'label' => 'Clinical Instructor (CI)',
+                'description' => 'Pembimbing klinik peserta magang di ruangan.',
+                'route' => 'master-data.clinical-instructors',
+                'icon' => 'heroicon-o-user-circle',
+                'count' => ClinicalInstructor::count(),
+            ],
+            [
+                'label' => 'Aspek Pemantauan Magang',
+                'description' => 'Aspek yang dinilai CI pada Lembar Pemantauan Magang.',
+                'route' => 'master-data.monitoring-aspects',
+                'icon' => 'heroicon-o-clipboard-document-check',
+                'count' => MonitoringAspect::count(),
+            ],
+            [
+                'label' => 'Predikat Penilaian Magang',
+                'description' => 'Predikat dan rentang nilai Penilaian Akhir Magang.',
+                'route' => 'master-data.predicates',
+                'icon' => 'heroicon-o-trophy',
+                'count' => AssessmentPredicate::count(),
             ],
             [
                 'label' => 'Jenis Penelitian',

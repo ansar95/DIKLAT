@@ -7,9 +7,10 @@ use App\Actions\Application\SubmitApplicationAction;
 use App\Actions\Verification\ReplaceRevisionDocumentAction;
 use App\Livewire\Concerns\InteractsWithToast;
 use App\Livewire\Concerns\WithPageMeta;
+use App\Models\ActivityCompletion;
 use App\Models\Master\ResearchType;
-use App\Services\Approval\ApprovalService;
 use App\Services\Application\ApplicationService;
+use App\Services\Approval\ApprovalService;
 use App\Support\Enums\ApplicationStatus;
 use App\Support\Enums\CollectionType;
 use App\Support\Enums\ParticipantMode;
@@ -51,6 +52,7 @@ class Show extends Component
     public function render(ApplicationService $service)
     {
         $application = $service->find($this->applicationId);
+        $application->loadMissing(['issuedLetter', 'completionLetter.signatory', 'activityCompletion']);
         $form = $application->form_data ?? [];
         $researchType = null;
 
@@ -82,6 +84,10 @@ class Show extends Component
             'revisionDocuments' => $revisionDocuments,
             'canReviseDocuments' => $application->status === ApplicationStatus::RevisionRequired,
             'letter' => $application->issuedLetter,
+            'completionLetter' => $application->completionLetter,
+            'completion' => $application->activityCompletion,
+            'canConfirmCompletion' => $application->canConfirmCompletion()
+                && auth()->user()?->can('submit', [ActivityCompletion::class, $application]),
         ])->layout('components.layouts.app', ['title' => $this->title]);
     }
 

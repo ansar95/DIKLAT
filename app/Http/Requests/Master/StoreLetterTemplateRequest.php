@@ -3,12 +3,16 @@
 namespace App\Http\Requests\Master;
 
 use App\Http\Requests\Concerns\BaseFormRequest;
+use App\Support\Enums\LetterType;
+use Illuminate\Validation\Rule;
+
 class StoreLetterTemplateRequest extends BaseFormRequest
 {
     public function rules(): array
     {
         return [
             'service_id' => 'nullable|uuid|exists:services,id',
+            'letter_type' => ['sometimes', 'required', Rule::enum(LetterType::class)],
             'name' => 'required|string|max:255',
             'body' => 'required|string',
             'version' => 'sometimes|string|max:50',
@@ -37,6 +41,7 @@ class StoreLetterTemplateRequest extends BaseFormRequest
     {
         return [
             'service_id' => 'Layanan',
+            'letter_type' => 'Jenis Surat',
             'name' => 'Nama',
             'body' => 'Isi Surat',
             'version' => 'Versi',

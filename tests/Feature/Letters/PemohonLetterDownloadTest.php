@@ -123,7 +123,7 @@ class PemohonLetterDownloadTest extends TestCase
             ->get(route('letters.mine'))
             ->assertOk()
             ->assertDontSee('DIKLAT/SRT/'.now()->year.'/0001')
-            ->assertSee('Belum ada surat izin');
+            ->assertSee('Belum ada surat');
     }
 
     public function test_pemohon_nav_includes_surat_izin(): void
@@ -135,7 +135,9 @@ class PemohonLetterDownloadTest extends TestCase
         $this->actingAs($pemohon)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Surat Izin')
-            ->assertSee(route('letters.mine', absolute: false));
+            ->assertSee('Surat Saya')
+            ->assertSee(route('letters.mine', absolute: false))
+            ->assertSee('Kegiatan Saya')
+            ->assertSee(route('completion.mine', absolute: false));
     }
 }

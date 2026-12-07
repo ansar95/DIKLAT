@@ -4,7 +4,7 @@
         :description="$description"
         :breadcrumbs="[
             ['label' => 'Dashboard', 'url' => route('dashboard')],
-            ['label' => 'Surat Izin', 'url' => route('letters.mine')],
+            ['label' => 'Surat Saya', 'url' => route('letters.mine')],
             ['label' => $letter->letter_number],
         ]"
     >
@@ -16,6 +16,7 @@
     </x-layout.page-header>
 
     <div class="mb-6 flex flex-wrap items-center gap-3">
+        <x-ui.badge :variant="$letter->typeColor()" size="lg">{{ $letter->typeLabel() }}</x-ui.badge>
         <x-ui.badge :variant="$letter->status?->color() ?? 'gray'" size="lg">{{ $letter->status?->label() }}</x-ui.badge>
         <x-ui.badge :variant="$application?->status?->color() ?? 'gray'">{{ $application?->status?->label() }}</x-ui.badge>
         <span class="text-sm text-text-secondary">{{ $application?->service?->name }} · {{ $application?->displayNumber() }}</span>
@@ -23,11 +24,11 @@
 
     <div class="grid gap-6 xl:grid-cols-12">
         <div class="xl:col-span-8">
-            <x-ui.card title="Preview Surat Izin" subtitle="{{ $letter->letter_number }}">
+            <x-ui.card title="Preview {{ $letter->typeLabel() }}" subtitle="{{ $letter->letter_number }}">
                 <iframe
                     src="{{ $letter->pdfUrl() }}"
                     class="h-[70vh] w-full rounded-[var(--radius-md)] border border-border bg-white"
-                    title="Preview surat izin"
+                    title="Preview {{ strtolower($letter->typeLabel()) }}"
                 ></iframe>
             </x-ui.card>
         </div>
@@ -35,6 +36,10 @@
         <div class="space-y-6 xl:col-span-4">
             <x-ui.card title="Informasi Surat">
                 <div class="space-y-3 text-sm">
+                    <div class="flex justify-between gap-3">
+                        <span class="text-text-secondary">Jenis Surat</span>
+                        <span class="text-right font-medium">{{ $letter->typeLabel() }}</span>
+                    </div>
                     <div class="flex justify-between gap-3">
                         <span class="text-text-secondary">Nomor Surat</span>
                         <span class="text-right font-semibold">{{ $letter->letter_number }}</span>
@@ -80,7 +85,7 @@
             <x-ui.card title="Aksi">
                 <div class="flex flex-col gap-2">
                     <x-ui.button class="w-full" icon="heroicon-o-arrow-down-tray" :href="$letter->downloadUrl()">
-                        Unduh Surat Izin (PDF)
+                        Unduh {{ $letter->typeLabel() }} (PDF)
                     </x-ui.button>
                     <x-ui.button class="w-full" variant="outline" :href="$letter->verificationUrl()" target="_blank">
                         Verifikasi Keaslian (QR)

@@ -91,6 +91,15 @@
         .body table.surat-detail td.d-value {
             text-align: justify;
         }
+        .body table.surat-detail.lebar td.d-label {
+            width: 210px;
+            text-transform: none;
+        }
+        .body .paragraf,
+        .body p.paragraf {
+            text-align: justify;
+            margin: 10px 0;
+        }
         .footer-table { width: 100%; margin-top: 24px; border-collapse: collapse; }
         .footer-table td { vertical-align: top; border: 0; padding: 0; }
         .qr-block { width: 18%; text-align: left; padding-top: 8px; }
@@ -162,10 +171,12 @@
     <table class="footer-table">
         <tr>
             <td class="qr-block">
-                @if (! empty($qrPath) && is_file($qrPath))
-                    <img src="{{ $qrPath }}" alt="QR Code">
+                @if ($showFooterQr ?? true)
+                    @if (! empty($qrPath) && is_file($qrPath))
+                        <img src="{{ $qrPath }}" alt="QR Code">
+                    @endif
+                    <p>Pindai untuk verifikasi</p>
                 @endif
-                <p>Pindai untuk verifikasi</p>
             </td>
             <td style="width:34%"></td>
             <td class="sign-block">

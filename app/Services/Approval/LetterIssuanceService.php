@@ -13,6 +13,7 @@ use App\Services\Settings\LetterheadService;
 use App\Services\Verification\ApplicationMailNotifier;
 use App\Support\Enums\ApplicationActivityType;
 use App\Support\Enums\IssuedLetterStatus;
+use App\Support\Enums\LetterType;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -72,6 +73,7 @@ class LetterIssuanceService extends BaseService
 
         $letter = IssuedLetter::query()->create([
             'application_id' => $application->id,
+            'letter_type' => LetterType::Permit->value,
             'letter_template_id' => $template->id,
             'signatory_id' => $signatory->id,
             'approval_id' => $approval->id,
@@ -120,6 +122,10 @@ class LetterIssuanceService extends BaseService
             : IssuedLetter::query()
                 ->with(['application.applicant', 'application.service', 'application.hospitalUnits', 'application.documents.requirement', 'signatory', 'template'])
                 ->findOrFail($letter);
+
+        if ($letter->isCompletion()) {
+            return app(CompletionLetterService::class)->regenerate($letter);
+        }
 
         $application = $letter->application;
         if (! $application) {
@@ -204,6 +210,10 @@ class LetterIssuanceService extends BaseService
             ->with(['application.applicant', 'application.service'])
             ->findOrFail($letterId);
 
+        if ($letter->isCompletion()) {
+            return app(CompletionLetterService::class)->resendEmail($letter);
+        }
+
         $this->mailNotifier->sendLetterIssued($letter->application, $letter);
         $letter->update(['emailed_at' => now()]);
 
@@ -223,8 +233,10 @@ class LetterIssuanceService extends BaseService
 
         $this->auditService->record(
             $letter->application,
-            ApplicationActivityType::LetterDownloaded,
-            'Surat '.$letter->letter_number.' diunduh.',
+            $letter->isCompletion()
+                ? ApplicationActivityType::CompletionLetterDownloaded
+                : ApplicationActivityType::LetterDownloaded,
+            $letter->typeLabel().' '.$letter->letter_number.' diunduh.',
         );
 
         return $letter->fresh();
@@ -234,6 +246,7 @@ class LetterIssuanceService extends BaseService
     {
         $template = LetterTemplate::query()
             ->active()
+            ->ofLetterType(LetterType::Permit)
             ->where('service_id', $application->service_id)
             ->latest('updated_at')
             ->first();
@@ -241,6 +254,7 @@ class LetterIssuanceService extends BaseService
         if (! $template) {
             $template = LetterTemplate::query()
                 ->active()
+                ->ofLetterType(LetterType::Permit)
                 ->whereNull('service_id')
                 ->latest('updated_at')
                 ->first();
@@ -255,7 +269,7 @@ class LetterIssuanceService extends BaseService
         return $template;
     }
 
-    protected function resolveSignatory(): Signatory
+    public function resolveSignatory(): Signatory
     {
         $today = now()->toDateString();
 

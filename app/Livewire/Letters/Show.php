@@ -11,7 +11,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('components.layouts.app')]
-#[Title('Detail Surat Izin')]
+#[Title('Detail Surat')]
 class Show extends Component
 {
     use InteractsWithToast;
@@ -19,16 +19,16 @@ class Show extends Component
 
     public string $letterId;
 
-    public string $title = 'Surat Izin';
+    public string $title = 'Surat';
 
-    public string $description = 'Preview dan unduh surat izin yang telah diterbitkan.';
+    public string $description = 'Preview dan unduh surat yang telah diterbitkan.';
 
     public function mount(string $letter): void
     {
         $this->letterId = $letter;
         $record = app(ApprovalService::class)->findLetter($letter);
         Gate::authorize('view', $record);
-        $this->title = 'Surat '.$record->letter_number;
+        $this->title = $record->typeLabel().' '.$record->letter_number;
     }
 
     public function render(ApprovalService $service)

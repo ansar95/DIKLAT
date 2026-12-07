@@ -2,10 +2,11 @@
 
 namespace App\Services\Master;
 
-use App\Services\Concerns\MasterService;
-use App\Repositories\Master\TariffRepository;
 use App\Models\Master\Tariff;
 use App\Models\Master\TariffHistory;
+use App\Repositories\Master\TariffRepository;
+use App\Services\Concerns\MasterService;
+use App\Support\Enums\TariffCategory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -66,6 +67,21 @@ class TariffService extends MasterService
 
             return $tariff;
         });
+    }
+
+    protected function prepare(array $data, ?string $id = null): array
+    {
+        if (($data['category'] ?? null) === TariffCategory::Internship->value) {
+            $data['service_id'] = null;
+        }
+
+        foreach (['service_id', 'code', 'name', 'bank_account_id', 'end_date'] as $key) {
+            if (array_key_exists($key, $data) && $data[$key] === '') {
+                $data[$key] = null;
+            }
+        }
+
+        return $data;
     }
 
     protected function recordHistory(

@@ -7,6 +7,7 @@ use App\Livewire\Concerns\WithPageMeta;
 use App\Livewire\MasterData\Concerns\InteractsWithMasterTable;
 use App\Services\Approval\ApprovalService;
 use App\Support\Enums\IssuedLetterStatus;
+use App\Support\Enums\LetterType;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Layout;
@@ -24,12 +25,19 @@ class Archive extends Component
 
     public string $title = 'Arsip Surat';
 
-    public string $description = 'Arsip surat izin yang telah diterbitkan.';
+    public string $description = 'Arsip surat izin dan surat keterangan selesai yang telah diterbitkan.';
+
+    public string $letter_type = '';
 
     public function mount(): void
     {
         $this->sort = 'issued_at';
         $this->direction = 'desc';
+    }
+
+    public function updatingLetterType(): void
+    {
+        $this->resetPage();
     }
 
     public function render(ApprovalService $service)
@@ -42,6 +50,7 @@ class Archive extends Component
                     'label' => $status->label(),
                 ])
                 ->all(),
+            'letterTypes' => LetterType::cases(),
         ])->layout('components.layouts.app', ['title' => $this->title]);
     }
 
@@ -59,7 +68,9 @@ class Archive extends Component
      */
     protected function listParams(): array
     {
-        return $this->tableParams();
+        return array_merge($this->tableParams(), [
+            'letter_type' => $this->letter_type ?: null,
+        ]);
     }
 
     public function download(string $letterId): ?StreamedResponse

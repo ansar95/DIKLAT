@@ -14,6 +14,7 @@ use App\Livewire\MasterData\Concerns\ValidatesWithFormRequest;
 use App\Models\Master\Service;
 use App\Services\Master\ServiceRequirementService;
 use App\Services\Master\ServiceService;
+use App\Support\Enums\RequirementCategory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Layout;
@@ -36,7 +37,12 @@ class Index extends Component
     #[Url(as: 'service')]
     public string $filterServiceId = '';
 
+    #[Url(as: 'kategori')]
+    public string $filterCategory = '';
+
     public string $service_id = '';
+
+    public string $category = 'application';
 
     public string $name = '';
 
@@ -59,12 +65,14 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatingFilterCategory(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(ServiceRequirementService $requirementService, ServiceService $serviceService)
     {
-        $filters = [];
-        if ($this->filterServiceId !== '') {
-            $filters['service_id'] = $this->filterServiceId;
-        }
+        $filters = $this->listFilters();
 
         $detail = null;
         if ($this->detailId) {
@@ -75,15 +83,25 @@ class Index extends Component
         return view('livewire.master-data.service-requirements.index', [
             'records' => $requirementService->list(array_merge($this->tableParams($filters), ['with' => ['service']])),
             'services' => $this->serviceOptions($serviceService),
+            'categories' => RequirementCategory::cases(),
             'detail' => $detail,
         ])->layout('components.layouts.app', ['title' => $this->title]);
     }
 
     protected function records(): LengthAwarePaginator
     {
-        $filters = $this->filterServiceId !== '' ? ['service_id' => $this->filterServiceId] : [];
+        return app(ServiceRequirementService::class)->list($this->tableParams($this->listFilters()));
+    }
 
-        return app(ServiceRequirementService::class)->list($this->tableParams($filters));
+    /**
+     * @return array<string, string>
+     */
+    protected function listFilters(): array
+    {
+        return array_filter([
+            'service_id' => $this->filterServiceId,
+            'category' => RequirementCategory::tryFrom($this->filterCategory)?->value ?? '',
+        ], fn (string $value) => $value !== '');
     }
 
     /**
@@ -98,7 +116,8 @@ class Index extends Component
     {
         $record = app(ServiceRequirementService::class)->find($id);
 
-        $this->service_id = $record->service_id;
+        $this->service_id = (string) $record->service_id;
+        $this->category = $record->category?->value ?? RequirementCategory::Application->value;
         $this->name = $record->name;
         $this->code = $record->code;
         $this->is_required = $record->is_required;
@@ -112,6 +131,7 @@ class Index extends Component
     protected function resetFormState(): void
     {
         $this->service_id = $this->filterServiceId;
+        $this->category = RequirementCategory::tryFrom($this->filterCategory)?->value ?? RequirementCategory::Application->value;
         $this->name = '';
         $this->code = '';
         $this->is_required = true;
@@ -127,8 +147,11 @@ class Index extends Component
      */
     protected function formData(): array
     {
+        $requiresService = RequirementCategory::tryFrom($this->category)?->requiresService() ?? true;
+
         return [
-            'service_id' => $this->service_id,
+            'service_id' => $requiresService ? $this->service_id : null,
+            'category' => $this->category,
             'name' => $this->name,
             'code' => $this->code,
             'is_required' => $this->is_required,

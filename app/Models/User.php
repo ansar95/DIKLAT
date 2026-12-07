@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Magang\MagangSuratMasuk;
 use App\Support\Enums\PermissionOverrideType;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,9 +19,12 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use HasRoles;
     use Notifiable;
     use SoftDeletes;
+
+    public const MAGANG_PORTAL_ROLE = 'Pemohon Magang';
 
     /**
      * @var list<string>
@@ -95,6 +99,19 @@ class User extends Authenticatable
     public function isPemohon(): bool
     {
         return $this->hasRole('Pemohon');
+    }
+
+    /**
+     * Akun portal permohonan magang (satu akun per surat masuk/institusi).
+     */
+    public function isMagangPortalUser(): bool
+    {
+        return $this->hasRole(self::MAGANG_PORTAL_ROLE);
+    }
+
+    public function magangPermohonan(): HasMany
+    {
+        return $this->hasMany(MagangSuratMasuk::class, 'portal_user_id');
     }
 
     public function avatarUrl(): ?string

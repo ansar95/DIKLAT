@@ -7,6 +7,7 @@ use App\Livewire\Concerns\WithPageMeta;
 use App\Livewire\Reports\Concerns\InteractsWithReportTable;
 use App\Services\Approval\ApprovalService;
 use App\Services\Report\ReportService;
+use App\Support\Enums\LetterType;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -26,7 +27,9 @@ class LetterArchive extends Component
 
     public string $title = 'Arsip Surat';
 
-    public string $description = 'Arsip surat izin dengan filter laporan global.';
+    public string $description = 'Arsip surat izin dan surat keterangan selesai dengan filter laporan global.';
+
+    public string $letter_type = '';
 
     public function mount(): void
     {
@@ -35,11 +38,19 @@ class LetterArchive extends Component
         $this->direction = 'desc';
     }
 
+    public function updatingLetterType(): void
+    {
+        $this->resetPage();
+    }
+
     public function render(ReportService $service)
     {
         return view('livewire.reports.letter-archive', [
-            'records' => $service->paginateLetters($this->filters()),
+            'records' => $service->paginateLetters(array_merge($this->filters(), [
+                'letter_type' => $this->letter_type ?: null,
+            ])),
             'options' => $service->filterOptions(),
+            'letterTypes' => LetterType::cases(),
         ])->layout('components.layouts.app', ['title' => $this->title]);
     }
 

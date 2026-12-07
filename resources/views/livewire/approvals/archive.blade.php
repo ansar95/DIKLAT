@@ -14,10 +14,16 @@
     </x-layout.page-header>
 
     <x-ui.card class="mb-4" title="Filter & Pencarian">
-        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div class="xl:col-span-2">
                 <x-ui.search-box placeholder="Cari nomor surat, registrasi, atau pemohon..." wire:model.live.debounce.400ms="search" />
             </div>
+            <x-ui.select label="Jenis Surat" wire:model.live="letter_type">
+                <option value="">Semua jenis surat</option>
+                @foreach ($letterTypes as $letterType)
+                    <option value="{{ $letterType->value }}">{{ $letterType->label() }}</option>
+                @endforeach
+            </x-ui.select>
             <x-ui.select label="Status Surat" wire:model.live="status">
                 <option value="">Semua status</option>
                 @foreach ($statusOptions as $option)
@@ -36,6 +42,7 @@
             <x-slot:head>
                 <tr>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Nomor Surat</th>
+                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Jenis Surat</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Nomor Registrasi</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Pemohon</th>
                     <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Penandatangan</th>
@@ -51,8 +58,11 @@
                 @foreach ($records as $record)
                     <tr class="border-t border-border dark:border-slate-800" wire:key="letter-{{ $record->id }}">
                         <td class="px-5 py-3 text-sm font-semibold">{{ $record->letter_number }}</td>
+                        <td class="px-5 py-3">
+                            <x-ui.badge :variant="$record->typeColor()">{{ $record->typeLabel() }}</x-ui.badge>
+                        </td>
                         <td class="px-5 py-3 text-sm">
-                            <a href="{{ route('approvals.show', $record->application_id) }}" class="text-primary hover:underline" wire:navigate>
+                            <a href="{{ $record->isCompletion() && auth()->user()?->can('viewAny', \App\Models\ActivityCompletion::class) ? route('completion.show', $record->application_id) : route('approvals.show', $record->application_id) }}" class="text-primary hover:underline" wire:navigate>
                                 {{ $record->application?->displayNumber() }}
                             </a>
                         </td>
@@ -75,7 +85,7 @@
                 @endforeach
             @else
                 <tr>
-                    <td colspan="7" class="px-5 py-10">
+                    <td colspan="8" class="px-5 py-10">
                         <x-ui.empty-state
                             title="Belum ada arsip surat"
                             description="Surat yang diterbitkan akan tersimpan di sini."

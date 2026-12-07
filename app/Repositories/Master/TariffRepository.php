@@ -3,8 +3,8 @@
 namespace App\Repositories\Master;
 
 use App\Contracts\Repositories\Master\TariffRepositoryInterface;
-use App\Repositories\Concerns\MasterRepository;
 use App\Models\Master\Tariff;
+use App\Repositories\Concerns\MasterRepository;
 use Illuminate\Database\Eloquent\Builder;
 
 class TariffRepository extends MasterRepository implements TariffRepositoryInterface
@@ -17,11 +17,11 @@ class TariffRepository extends MasterRepository implements TariffRepositoryInter
 
     protected function searchableColumns(): array
     {
-        return ['service.name', 'service.code', 'notes'];
+        return ['service.name', 'service.code', 'notes', 'name', 'code'];
     }
 
     protected function applyCustomFilters(Builder $query, array $filters): void
     {
-        parent::applyCustomFilters($query, array_intersect_key($filters, array_flip(['service_id'])));
+        parent::applyCustomFilters($query, array_intersect_key($filters, array_flip(['service_id', 'category'])));
     }
 }

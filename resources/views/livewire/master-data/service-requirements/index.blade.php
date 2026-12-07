@@ -12,15 +12,15 @@
         @include('livewire.master-data.partials.table-toolbar', [
             'searchPlaceholder' => 'Cari persyaratan...',
             'addLabel' => 'Tambah Persyaratan',
-            'filterView' => 'livewire.master-data.partials.filters.service-select',
-            'filterData' => ['services' => $services],
+            'filterView' => 'livewire.master-data.partials.filters.requirement-filters',
+            'filterData' => ['services' => $services, 'categories' => $categories],
         ])
 
-        <div wire:loading.flex wire:target="search,status,filterServiceId,sortBy,delete,save,toggleActive" class="flex-col">
+        <div wire:loading.flex wire:target="search,status,filterServiceId,filterCategory,sortBy,delete,save,toggleActive" class="flex-col">
             @include('livewire.master-data.partials.table-skeleton')
         </div>
 
-        <div wire:loading.remove wire:target="search,status,filterServiceId,sortBy,delete,save,toggleActive">
+        <div wire:loading.remove wire:target="search,status,filterServiceId,filterCategory,sortBy,delete,save,toggleActive">
             @if ($records->total() === 0)
                 <x-ui.empty-state title="Belum ada persyaratan" description="Tambahkan dokumen wajib untuk setiap layanan." icon="heroicon-o-document-check">
                     <x-slot:actions><x-ui.button size="sm" icon="heroicon-o-plus" wire:click="openCreate">Tambah Persyaratan</x-ui.button></x-slot:actions>
@@ -31,6 +31,7 @@
                         <tr>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Layanan</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Nama</th>
+                            <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Kategori</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Kode</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Wajib</th>
                             <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-text-secondary">Status</th>
@@ -40,8 +41,9 @@
                     <x-slot:body>
                         @foreach ($records as $record)
                             <tr wire:key="req-{{ $record->id }}" class="border-t border-border dark:border-slate-800">
-                                <td class="px-5 py-3 text-sm">{{ $record->service?->name ?? '—' }}</td>
+                                <td class="px-5 py-3 text-sm">{{ $record->service?->name ?? ($record->category === \App\Support\Enums\RequirementCategory::Internship ? 'Magang' : '—') }}</td>
                                 <td class="px-5 py-3 text-sm font-medium">{{ $record->name }}</td>
+                                <td class="px-5 py-3"><x-ui.badge :variant="$record->category?->color() ?? 'gray'" soft>{{ $record->category?->label() ?? '—' }}</x-ui.badge></td>
                                 <td class="px-5 py-3 text-sm">{{ $record->code }}</td>
                                 <td class="px-5 py-3">@if($record->is_required)<x-ui.badge variant="primary" soft>Wajib</x-ui.badge>@else<x-ui.badge variant="secondary" soft>Opsional</x-ui.badge>@endif</td>
                                 <td class="px-5 py-3">@include('livewire.master-data.partials.status-badge', ['active' => $record->is_active])</td>
@@ -57,12 +59,21 @@
 
     <x-master-data.form-drawer :title="$editingId ? 'Edit Persyaratan' : 'Tambah Persyaratan'" width="36rem">
         <div class="space-y-4">
-            <x-ui.select label="Layanan" name="service_id" wire:model="service_id" required placeholder="Pilih layanan" :error="$errors->first('service_id')">
-                <option value="">Pilih layanan</option>
-                @foreach ($services as $service)
-                    <option value="{{ $service->id }}">{{ $service->name }}</option>
+            <x-ui.select label="Kategori" name="category" wire:model.live="category" required :error="$errors->first('category')" hint="Pasca Kegiatan = dokumen saat konfirmasi selesai kegiatan. Magang = dokumen per peserta magang.">
+                @foreach ($categories as $categoryOption)
+                    <option value="{{ $categoryOption->value }}">{{ $categoryOption->label() }}</option>
                 @endforeach
             </x-ui.select>
+            @if (\App\Support\Enums\RequirementCategory::tryFrom($category)?->requiresService() ?? true)
+                <x-ui.select label="Layanan" name="service_id" wire:model="service_id" required placeholder="Pilih layanan" :error="$errors->first('service_id')">
+                    <option value="">Pilih layanan</option>
+                    @foreach ($services as $service)
+                        <option value="{{ $service->id }}">{{ $service->name }}</option>
+                    @endforeach
+                </x-ui.select>
+            @else
+                <x-ui.alert type="info">Persyaratan Magang berlaku untuk setiap peserta magang dan tidak terikat layanan.</x-ui.alert>
+            @endif
             <x-ui.input label="Nama" name="name" wire:model="name" required :error="$errors->first('name')" />
             <x-ui.input label="Kode" name="code" wire:model="code" required :error="$errors->first('code')" />
             <x-ui.input label="Tipe File Diizinkan" name="allowed_mimes" wire:model="allowed_mimes" required hint="Contoh: pdf,jpg,png" :error="$errors->first('allowed_mimes')" />
@@ -77,8 +88,10 @@
     <x-master-data.detail-drawer title="Detail Persyaratan">
         @if ($detail)
             <dl class="space-y-4 text-sm">
-                <div><dt class="text-text-secondary">Layanan</dt><dd class="mt-1 font-medium">{{ $detail->service?->name }}</dd></div>
+                <div><dt class="text-text-secondary">Layanan</dt><dd class="mt-1 font-medium">{{ $detail->service?->name ?? ($detail->category === \App\Support\Enums\RequirementCategory::Internship ? 'Magang (umum)' : '—') }}</dd></div>
                 <div><dt class="text-text-secondary">Nama</dt><dd class="mt-1 font-medium">{{ $detail->name }}</dd></div>
+                <div><dt class="text-text-secondary">Kategori</dt><dd class="mt-1">{{ $detail->category?->label() ?? '—' }}</dd></div>
+                <div><dt class="text-text-secondary">Sifat</dt><dd class="mt-1">{{ $detail->is_required ? 'Wajib' : 'Opsional' }}</dd></div>
                 <div><dt class="text-text-secondary">Kode</dt><dd class="mt-1">{{ $detail->code }}</dd></div>
                 <div><dt class="text-text-secondary">Tipe File</dt><dd class="mt-1">{{ $detail->allowed_mimes }}</dd></div>
                 <div><dt class="text-text-secondary">Ukuran Maks.</dt><dd class="mt-1">{{ number_format($detail->max_size_kb) }} KB</dd></div>

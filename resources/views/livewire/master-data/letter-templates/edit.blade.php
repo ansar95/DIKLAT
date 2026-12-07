@@ -22,8 +22,13 @@
 
     <div class="grid gap-6 xl:grid-cols-12">
         <div class="space-y-6 xl:col-span-7">
-            <x-ui.card title="Pengaturan Template" subtitle="Identitas template surat izin">
+            <x-ui.card title="Pengaturan Template" subtitle="Identitas template surat">
                 <div class="space-y-4">
+                    <x-ui.select label="Jenis Surat" wire:model.live="letter_type" required :error="$errors->first('letter_type')" hint="Surat Keterangan Selesai diterbitkan setelah penyelesaian kegiatan disetujui.">
+                        @foreach ($letterTypes as $letterTypeOption)
+                            <option value="{{ $letterTypeOption->value }}">{{ $letterTypeOption->label() }}</option>
+                        @endforeach
+                    </x-ui.select>
                     <x-ui.select label="Layanan" wire:model="service_id" hint="Kosongkan untuk template umum" :error="$errors->first('service_id')">
                         <option value="">Template Umum</option>
                         @foreach ($services as $service)
@@ -38,7 +43,7 @@
                 </div>
             </x-ui.card>
 
-            <x-ui.card title="Isi Surat Izin" subtitle="Editor mirip Word — termasuk tabel untuk jenis izin, nomor surat, dan data pemohon.">
+            <x-ui.card title="Isi Surat" subtitle="Editor mirip Word — termasuk tabel untuk jenis izin, nomor surat, dan data pemohon.">
                 <x-ui.rich-editor
                     label="Body Surat"
                     property="body"
@@ -86,13 +91,15 @@
                     .letter-preview table.surat-detail td { border: 0; padding: 0.15rem 0; }
                     .letter-preview table.surat-kepada .k-label,
                     .letter-preview table.surat-detail .d-label { width: 140px; font-weight: 700; }
+                    .letter-preview table.surat-detail.lebar .d-label { width: 210px; }
+                    .letter-preview .paragraf { text-align: justify; margin: 0.6rem 0; }
                     .letter-preview table.surat-kepada .k-colon,
                     .letter-preview table.surat-detail .d-colon { width: 14px; text-align: center; }
                 </style>
             </x-ui.card>
 
             <x-ui.alert type="info" title="Catatan">
-                Perubahan template hanya berlaku untuk surat izin yang diterbitkan setelah disimpan. Surat lama tidak berubah otomatis.
+                Perubahan template hanya berlaku untuk surat yang diterbitkan setelah disimpan. Surat lama tidak berubah otomatis.
             </x-ui.alert>
         </div>
     </div>

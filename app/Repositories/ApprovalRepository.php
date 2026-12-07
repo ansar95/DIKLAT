@@ -6,7 +6,6 @@ use App\Contracts\Repositories\ApprovalRepositoryInterface;
 use App\Models\Application;
 use App\Models\IssuedLetter;
 use App\Support\Enums\ApplicationStatus;
-use App\Support\Enums\ApprovalDecision;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -52,6 +51,12 @@ class ApprovalRepository implements ApprovalRepositoryInterface
 
         if (! empty($params['status'])) {
             $query->where('status', $params['status']);
+        }
+
+        $letterType = $params['letter_type'] ?? ($params['filters']['letter_type'] ?? null);
+
+        if (! empty($letterType)) {
+            $query->where('letter_type', $letterType);
         }
 
         $ownedByUserId = $params['owned_by_user_id']
@@ -136,10 +141,13 @@ class ApprovalRepository implements ApprovalRepositoryInterface
 
         if (! empty($params['status'])) {
             $query->where('status', $params['status']);
+        } elseif (in_array($params['queue'] ?? null, ['approved', 'issued'], true)) {
+            $query->whereIn('status', array_map(
+                fn (ApplicationStatus $status) => $status->value,
+                ApplicationStatus::permitIssuedStatuses(),
+            ));
         } elseif (! empty($params['queue'])) {
             $query->where('status', match ($params['queue']) {
-                'awaiting' => ApplicationStatus::AwaitingApproval->value,
-                'approved', 'issued' => ApplicationStatus::Completed->value,
                 'rejected' => ApplicationStatus::Rejected->value,
                 default => ApplicationStatus::AwaitingApproval->value,
             });
